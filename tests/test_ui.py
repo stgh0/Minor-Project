@@ -36,6 +36,15 @@ def test_all_navigation_pages_handle_empty_state(app):
         assert not app.error, [error.value for error in app.error]
 
 
+def test_included_sample_opens_preprocessing_without_implicit_cleaning(app):
+    click(app, "Explore the included sample")
+    assert app.session_state["navigation"] == "Data Preprocessing"
+    assert app.session_state["loaded"].filename == "uci_online_retail_daily.csv"
+    assert len(app.session_state["loaded"].frame) == 305
+    assert app.session_state["processed"] is None
+    assert any(box.label == "Missing time periods" for box in app.selectbox)
+
+
 @pytest.mark.integration
 def test_streamlit_preprocess_train_forecast_reports_history_and_ai_fallback(app, daily_frame):
     content = daily_frame.to_csv(index=False).encode()

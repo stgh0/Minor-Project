@@ -24,3 +24,6 @@ outputs/history/
 outputs/qa/
 *.log
 node_modules/
+web/dist/
+web/.vite/
+.impeccable/review/

@@ -1,0 +1,38 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+The existing repository is a college minor project. The website serves people exploring that project and users preparing sales data, comparing forecasting models, and exporting results. No commercial customers or enterprise deployment are claimed.
+
+## Product Purpose
+
+SalesVision turns CSV and Excel sales history into audited processing, observed-data analysis, chronological model evaluation, full-history forecasts, optional aggregate explanations, and downloadable reports.
+
+## Operating Context
+
+The user requested a multipage website copying the visual design and animations of https://www.anaplan.com/. The running reference was inspected on 14 December 2026. The website must also provide a usable workspace backed by the existing Python services.
+
+## Capabilities and Constraints
+
+Retain ARIMA, SARIMA, Prophet, explicit missing-period policies, daily/weekly/monthly calendars, real sample data, report exports, and SQLite history. Gemini remains optional and explains aggregate evidence. Its output never generates the numerical forecasts. The archived UCI experiment is evidence, not a claim of future forecast accuracy. Keep the existing Streamlit entry point available.
+
+## Brand Commitments
+
+The name is SalesVision. Anaplan supplies the requested visual reference: large navy typography, orange and purple atmospheric gradients, pill-shaped actions, full-width menus, product visuals, scroll reveals, tabs, carousels, and a navy footer. Use SalesVision's own wording and evidence; do not imply affiliation with Anaplan or borrow its customer claims.
+
+## Evidence on Hand
+
+`data/sample/uci_online_retail_daily.csv`, its provenance metadata, the executed artifacts in `outputs/experiments/uci_daily/`, existing documentation and tests, and the original Python services. No customer testimonials, commercial pricing, or company news are supplied.
+
+## Product Principles
+
+- Numerical claims come from the Python services or labelled archived experiment.
+- Users explicitly choose cleaning and imputation policies.
+- Navigation, motion, and responsive behavior support the working product.
+- Use real routes, useful interactions, and accessible controls.

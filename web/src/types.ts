@@ -1,0 +1,13 @@
+export type Row = Record<string, string | number | boolean | null>;
+export type HistoryPoint = {date:string; sales:number|null};
+export type ForecastPoint = {date:string; prediction:number; lower:number; upper:number; actual?:number|null; business_prediction?:number};
+export type Statistics = {total:number;mean:number;min:number;max:number;observations:number;calendar_periods:number;missing_periods:number;growth_pct:number|null;start:string;end:string};
+export type Metadata = {name?:string;kind?:string;currency?:string;source_url?:string;citation?:string;[key:string]:unknown};
+export type Source = {filename:string;rows:number;columns:string[];size_bytes:number;sha256:string;mapping:Record<string,string|null>;preview:Row[];metadata:Metadata;quality:Record<string,unknown>|null};
+export type Dataset = {fingerprint:string;frequency:string;metadata:Metadata;ready:boolean;statistics:Statistics;history:HistoryPoint[];model_history:HistoryPoint[];operations:Row[];quality:Record<string,unknown>;rejected:Row[];outliers:Row[];regressors:string[];dimensions:Record<string,Row[]>};
+export type Evaluation = {comparison:Row[];best_model:string|null;metric:string;train_size:number;test_size:number;test_start:string;test_end:string;predictions:Record<string,ForecastPoint[]>;configurations:Record<string,Record<string,unknown>>;summaries:Record<string,string>;warnings:Record<string,string[]>;baselines:Row[];backtest:{comparison:Row[];folds:Row[]}|null};
+export type Forecast = {run_id:string;created_at:string;model:string;horizon:number;frequency:string;training_observations:number;training_end:string;training_seconds:number;configuration:Record<string,unknown>;metrics:Record<string,number>;warnings:string[];predictions:ForecastPoint[];components:Row[]};
+export type Seasonal = {period:number;strength:number;amplitude:number;explanation:string;components:Row[]};
+export type Insights = {text:string;source:string;status:string;message:string;context_hash:string;generated_at:string;model:string};
+export type WorkspaceState = {source:Source|null;dataset:Dataset|null;evaluation:Evaluation|null;forecast:Forecast|null;seasonal:Seasonal|null;insights:Insights|null;future_inputs:{regressors:number;holidays:number}};
+export type Demo = {history:HistoryPoint[];forecast:ForecastPoint[];comparison:Row[];baselines:Row[];statistics:Statistics;currency:string;source:string;observed:number;periods:number;forecast_total:number;selected_model:string;source_url:string};

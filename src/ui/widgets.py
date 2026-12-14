@@ -34,10 +34,10 @@ def compact_number(value: float | None, currency: str = "") -> str:
 
 
 def kpi_card(label: str, value: str, detail: str, category: str = "Historical") -> None:
-    with st.container(border=True):
-        st.caption(category.upper())
+    key = "metric_" + "_".join(label.lower().split())
+    with st.container(border=False, key=key):
         st.metric(label, value)
-        st.markdown(f'<div class="sv-card-detail">{escape(detail)}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sv-card-detail">{escape(detail)}</div><span class="sv-metric-category">{escape(category)}</span>', unsafe_allow_html=True)
 
 
 def dataset_badge(dataset) -> None:

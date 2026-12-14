@@ -1,8 +1,8 @@
 # SalesVision
 
-## Sales Forecasting Using Python · Business Analytics · Review 3
+## Sales forecasting website and Python workspace
 
-SalesVision turns historical CSV/Excel sales data into audited analysis, measured model comparisons, future forecasts, business explanations, and downloadable reports. Its Streamlit application, experiment script, and notebook share the same Python services.
+SalesVision turns historical CSV/Excel sales data into audited analysis, measured model comparisons, future forecasts, business explanations, and downloadable reports. Its multipage website, Streamlit application, experiment script, and notebook share the same Python services.
 
 ![Executed SalesVision dashboard](docs/screenshots/01-overview-dashboard.png)
 
@@ -18,7 +18,27 @@ SalesVision turns historical CSV/Excel sales data into audited analysis, measure
 
 The dashboard includes 12 workspaces, eight computed overview KPIs, interactive Plotly charts, and narrow-screen layouts. Unknown observations remain separate from model-input imputations. Each forecasting execution receives its own history identifier, including cached computations.
 
-## Quick start
+### Updated application interface
+
+The interface retains SalesVision's blue and navy identity with consistent controls, charts, keyboard focus, and clearer overview metrics. Its welcome screen previews the included real UCI daily data. **Explore the included sample** loads that source and opens Data Preprocessing, where the user chooses cleaning and missing-period policies. On phones, overview metrics use two columns and the sidebar remains collapsible. Forecasting, evaluation, report exports, and SQLite history use the existing Python services.
+
+The interface update passed **161 tests** and Ruff under Python **3.12.16**. Chrome verification exercised the real sample, preprocessing, all three models, a 30-day forecast, report generation, all twelve workspaces, and a 390-pixel mobile view with no horizontal page overflow or JavaScript exceptions. The detailed historical verification below describes the earlier delivery.
+
+## New multipage website
+
+The new website follows the requested Anaplan visual reference with SalesVision content: large navy type, orange/purple gradient heroes, full-width menus, animated product charts, workflow tabs, a guided walkthrough, resource search, and responsive mobile navigation. Public pages lead into eight working forecasting pages backed by the real Python services.
+
+The portable ZIP includes the built website. With Python 3.12 installed, run:
+
+```powershell
+py -3.12 -m venv .venv
+& .venv\Scripts\python.exe -m pip install -r requirements-web.txt
+& .venv\Scripts\python.exe serve_website.py
+```
+
+Open **http://127.0.0.1:8000**. In a Git checkout, first run `npm.cmd --prefix web ci` and `npm.cmd --prefix web run build` with Node.js 24. See [the website guide](docs/website.md) for pages, development commands, the complete sample workflow, and local storage behavior.
+
+## Original Streamlit quick start
 
 Use **Python 3.12**. Local verification used Python **3.12.10 on Windows 11**. Run commands from the unpacked `sales-forecasting-system` directory.
 

@@ -103,18 +103,44 @@ def active_forecast(dataset):
     return result if result is not None and result.dataset_fingerprint == dataset.fingerprint else None
 
 
+def open_included_sample(path: Path, maximum: int) -> None:
+    loaded = cached_load(path.read_bytes(), path.name, max_size_mb=maximum)
+    activate_dataset(loaded, metadata_for_file(path, loaded))
+    navigate("Data Preprocessing")
+
+
 def overview(settings, database) -> None:
     page_heading("Sales intelligence, in focus", "Intelligent Sales Forecasting & Business Analytics")
     dataset = st.session_state.get("processed")
     if dataset is None:
-        st.markdown('<div class="sv-empty"><h2>Turn historical sales into a measurable forecast.</h2><p>Load a real CSV or Excel dataset, review its quality, compare three forecasting models on the same chronological holdout, and forecast future sales with uncertainty intervals.</p></div>', unsafe_allow_html=True)
-        st.button("Start with a dataset", type="primary", on_click=navigate, args=("Dataset Management",))
-        columns = st.columns(3)
-        for column, title, description in zip(columns, ["01 · Prepare", "02 · Compare", "03 · Plan"], ["Inspect dates, numeric sales, duplicates, returns and missing periods.", "Evaluate ARIMA, SARIMA and Prophet using genuine holdout predictions.", "Generate future forecasts, business explanations and downloadable reports."]):
-            with column:
-                with st.container(border=True):
-                    st.subheader(title)
-                    st.write(description)
+        with st.container(key="welcome"):
+            introduction, preview = st.columns([1.05, 1], gap="large")
+            with introduction:
+                st.markdown('<div class="sv-welcome-copy"><h2>Turn historical sales into a measurable forecast.</h2><p>Load a real CSV or Excel dataset, review its quality, compare three forecasting models on the same chronological holdout, and forecast future sales with uncertainty intervals.</p></div>', unsafe_allow_html=True)
+                sample = settings.root / "data/sample/uci_online_retail_daily.csv"
+                primary, secondary = st.columns(2)
+                primary.button("Start with a dataset", type="primary", on_click=navigate, args=("Dataset Management",), use_container_width=True)
+                if sample.is_file():
+                    secondary.button("Explore the included sample", use_container_width=True, on_click=open_included_sample, args=(sample, settings.max_upload_mb))
+                    st.caption("Real UCI retail data is included. Choose your preprocessing policies before analysis.")
+                st.markdown('<p class="sv-file-formats">CSV <span>·</span> XLSX <span>·</span> XLS</p>', unsafe_allow_html=True)
+            with preview:
+                if sample.is_file():
+                    source = cached_load(sample.read_bytes(), sample.name, max_size_mb=settings.max_upload_mb)
+                    mapping = detect_columns(source.frame)
+                    dates = convert_dates(source.frame[mapping["date"]])
+                    sales = convert_sales(source.frame, ColumnMapping(mapping["date"], mapping["sales"]))
+                    observed = pd.Series(sales.to_numpy(), index=pd.DatetimeIndex(dates)).sort_index().asfreq("D")
+                    with st.container(border=False, key="sample_preview"):
+                        st.markdown('<div class="sv-panel-title"><h3>See the data behind the forecast</h3><span class="sv-tag">Real dataset</span></div>', unsafe_allow_html=True)
+                        st.caption("UCI Online Retail · observed daily revenue in GBP")
+                        figure = historical_chart(observed, "")
+                        figure.update_layout(height=245, margin={"l": 0, "r": 0, "t": 12, "b": 24}, showlegend=False, yaxis_title=None)
+                        figure.update_yaxes(tickprefix="£", tickformat="~s")
+                        render_chart(figure, "welcome_sample")
+                        st.markdown(f'<div class="sv-sample-footer"><span><strong>{int(observed.notna().sum()):,}</strong> observed dates</span><span>{observed.index.min():%b %Y} – {observed.index.max():%b %Y}</span></div>', unsafe_allow_html=True)
+                        st.caption("Gaps are unknown dates, not zero sales. Source: UCI Online Retail (CC BY 4.0).")
+        st.markdown('<div class="sv-workflow-heading"><h2>From historical data to your next decision</h2><p>One connected workflow. Every forecast comes from a measured Python model.</p></div><ol class="sv-workflow"><li><span class="sv-step-number">1</span><div><h3>Prepare</h3><p>Inspect dates, numeric sales, duplicates, returns and missing periods.</p></div></li><li><span class="sv-step-number">2</span><div><h3>Compare</h3><p>Evaluate ARIMA, SARIMA and Prophet using genuine holdout predictions.</p></div></li><li><span class="sv-step-number">3</span><div><h3>Plan</h3><p>Generate future forecasts, business explanations and downloadable reports.</p></div></li></ol>', unsafe_allow_html=True)
         return
     require_dataset()
     summary = statistical_summary(dataset.observed_series)
@@ -124,6 +150,7 @@ def overview(settings, database) -> None:
     best = evaluation.best_model if evaluation else None
     metric = evaluation.ranking_metric if evaluation else "RMSE"
     score = evaluation.metrics_for(best).get(metric) if best else None
+    score_display = "—" if score is None else f"{score:.2f}%" if metric in {"MAPE", "sMAPE"} else compact_number(score, unit)
     total_label = "Total Sales" if dataset.metadata["aggregation"] == "sum" else "Sum of Period Averages"
     cards = [
         (total_label, compact_number(summary["total"], unit), "Observed historical periods", "Historical"),
@@ -133,25 +160,27 @@ def overview(settings, database) -> None:
         ("Sales Growth", f"{summary['growth_pct']:+.2f}%" if summary["growth_pct"] is not None else "—", "First to latest observed period", "Historical"),
         ("Forecasted Sales", compact_number(forecast_summary["forecast_total"], unit) if forecast_summary else "—", f"Raw sum over {run.horizon} future periods" if run else "Generate a future forecast", "Prediction"),
         ("Best Forecasting Model", best or "—", f"Lowest holdout {metric}" if best else "Evaluate forecasting models", "Evaluation"),
-        ("Model Evaluation Score", compact_number(score), f"Holdout {metric}; lower is better", "Evaluation"),
+        ("Model Evaluation Score", score_display, f"Holdout {metric}; lower is better", "Evaluation"),
     ]
-    for start in (0, 4):
-        for column, values in zip(st.columns(4), cards[start:start + 4]):
-            with column:
-                kpi_card(*values)
-    left, right = st.columns([2, 1])
+    with st.container(key="overview_metrics"):
+        for indices in ((0, 1, 5, 6), (4, 2, 3, 7)):
+            for column, index in zip(st.columns(4), indices):
+                with column:
+                    kpi_card(*cards[index])
+    left, right = st.columns([2.15, 1], gap="medium")
     with left:
-        render_chart(forecast_chart(dataset.observed_series, run.predictions, run.model, run.configuration["interval_width"]) if run else historical_chart(dataset.observed_series), "overview_history")
+        with st.container(border=False, key="overview_history_panel"):
+            render_chart(forecast_chart(dataset.observed_series, run.predictions, run.model, run.configuration["interval_width"]) if run else historical_chart(dataset.observed_series), "overview_history")
     with right:
         if evaluation and evaluation.best_model:
-            render_chart(comparison_chart(evaluation.comparison, metric), "overview_comparison")
+            with st.container(border=False, key="overview_comparison_panel"):
+                render_chart(comparison_chart(evaluation.comparison, metric), "overview_comparison")
         else:
-            with st.container(border=True):
+            with st.container(border=False, key="workflow_status"):
                 st.subheader("Workflow status")
-                st.write(f"Observed periods: {summary['observations']:,}")
-                st.write(f"Unknown/imputed periods: {summary['missing_periods']:,}")
-                st.write("Model input ready" if dataset.model_ready else "Missing-period policy needs review")
-                st.button("Open Model Training", on_click=navigate, args=("Model Training",), disabled=not dataset.model_ready)
+                st.markdown(f'<dl class="sv-status-list"><div><dt>Observed periods</dt><dd>{summary["observations"]:,}</dd></div><div><dt>Unknown / imputed</dt><dd>{summary["missing_periods"]:,}</dd></div><div><dt>Model input</dt><dd>{"Ready" if dataset.model_ready else "Needs review"}</dd></div></dl>', unsafe_allow_html=True)
+                st.caption("Your data is prepared. Compare models to see which performs best on your holdout." if dataset.model_ready else "Choose a missing-period policy in Data Preprocessing before training.")
+                st.button("Open Model Training", on_click=navigate, args=("Model Training",), disabled=not dataset.model_ready, type="primary", use_container_width=True)
     if evaluation:
         st.subheader("Measured model performance")
         st.dataframe(evaluation.comparison, use_container_width=True, hide_index=True)

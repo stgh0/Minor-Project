@@ -13,21 +13,22 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from statsmodels.graphics.tsaplots import plot_acf
 
-COLORS = ["#2563EB", "#0D9488", "#8B5CF6", "#F59E0B", "#E05263"]
+COLORS = ["#2563EB", "#0F8B7A", "#7C5CC4", "#B77914", "#C75166"]
 
 
 def style_chart(figure: go.Figure, title: str, y_title: str = "Sales") -> go.Figure:
     figure.update_layout(
-        title={"text": title, "font": {"size": 18}},
+        title={"text": title, "font": {"size": 17, "color": "#17263E"}, "x": 0},
         template="plotly_white", colorway=COLORS,
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font={"family": "Arial, sans-serif", "color": "#283A53"},
-        margin={"l": 24, "r": 24, "t": 65, "b": 35},
-        legend={"orientation": "h", "y": -0.2},
-        hovermode="x unified", yaxis_title=y_title,
+        font={"family": "Arial, sans-serif", "color": "#566882", "size": 12},
+        margin={"l": 16, "r": 16, "t": 60, "b": 40},
+        legend={"orientation": "h", "y": -0.2, "title": None},
+        hovermode="x unified", yaxis_title=y_title, height=360,
+        hoverlabel={"bgcolor": "#FFFFFF", "font": {"color": "#17263E", "family": "Arial, sans-serif"}, "bordercolor": "#DCE4F0"},
     )
     figure.update_xaxes(showgrid=False)
-    figure.update_yaxes(gridcolor="#E6EBF3", zerolinecolor="#CBD5E1")
+    figure.update_yaxes(gridcolor="#E9EEF5", zerolinecolor="#D5DFEC")
     return figure
 
 
@@ -67,7 +68,7 @@ def comparison_chart(table: pd.DataFrame, metric: str = "RMSE") -> go.Figure:
     successful = table.loc[table["Status"].eq("success")].copy()
     figure = px.bar(successful, x="Model", y=metric, color="Model", color_discrete_sequence=COLORS)
     figure.update_layout(showlegend=False)
-    return style_chart(figure, f"Model comparison · lower {metric} is better", metric)
+    return style_chart(figure, f"Model comparison · {metric}", metric)
 
 
 def decomposition_chart(components: pd.DataFrame) -> go.Figure:

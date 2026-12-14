@@ -1,0 +1,668 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T05:18:11.352794Z",
+  "title": "Design System: SalesVision",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "primary",
+        "displayName": "Navy",
+        "canonical": "#0a2f46",
+        "tonalRamp": [
+          "#060c11",
+          "#142937",
+          "#2a495e",
+          "#476b84",
+          "#6a8ea9",
+          "#94b3ca",
+          "#c3d7e7",
+          "#e6f0f8"
+        ]
+      },
+      "deep": {
+        "role": "primary",
+        "displayName": "Deep navy",
+        "canonical": "#062436",
+        "tonalRamp": [
+          "#060c10",
+          "#182934",
+          "#2f485a",
+          "#4c6a7f",
+          "#6f8ea3",
+          "#98b2c5",
+          "#c5d7e4",
+          "#e7f0f7"
+        ]
+      },
+      "body": {
+        "role": "primary",
+        "displayName": "Body blue",
+        "canonical": "#365363",
+        "tonalRamp": [
+          "#070c0f",
+          "#182932",
+          "#304957",
+          "#4d6b7b",
+          "#708e9f",
+          "#98b2c1",
+          "#c6d7e1",
+          "#e7f0f5"
+        ]
+      },
+      "muted": {
+        "role": "primary",
+        "displayName": "Muted blue",
+        "canonical": "#4e6878",
+        "tonalRamp": [
+          "#070c0f",
+          "#1a2931",
+          "#324856",
+          "#506a7a",
+          "#738d9e",
+          "#9bb2c0",
+          "#c7d7e1",
+          "#e8f0f5"
+        ]
+      },
+      "orange": {
+        "role": "secondary",
+        "displayName": "Warm orange",
+        "canonical": "#ef8b42",
+        "tonalRamp": [
+          "#160700",
+          "#3d1c03",
+          "#6b3403",
+          "#994f12",
+          "#cb6d21",
+          "#ea9860",
+          "#ffc7a3",
+          "#fdeade"
+        ]
+      },
+      "purple": {
+        "role": "secondary",
+        "displayName": "Atmospheric purple",
+        "canonical": "#8067b8",
+        "tonalRamp": [
+          "#0d0817",
+          "#2b1c48",
+          "#4c3578",
+          "#6e55a3",
+          "#9179c9",
+          "#b4a1e7",
+          "#d8ccfc",
+          "#f0ebff"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#dbe3e6",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232729",
+          "#404648",
+          "#60676a",
+          "#838a8d",
+          "#a9afb1",
+          "#d1d5d7",
+          "#edeff0"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#f4f6f6",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262727",
+          "#444545",
+          "#656666",
+          "#888989",
+          "#adaeae",
+          "#d3d4d4",
+          "#eeeeee"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d4d4d4",
+          "#eeeeee"
+        ]
+      },
+      "warm-base": {
+        "role": "neutral",
+        "displayName": "Warm base",
+        "canonical": "#f3f2ef",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#272625",
+          "#464543",
+          "#676663",
+          "#8a8986",
+          "#afaeab",
+          "#d5d4d2",
+          "#efeeed"
+        ]
+      },
+      "workspace-bg": {
+        "role": "neutral",
+        "displayName": "Workspace canvas",
+        "canonical": "#f4f7f7",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252727",
+          "#434545",
+          "#646767",
+          "#878a8a",
+          "#acaeae",
+          "#d3d4d4",
+          "#eeeeee"
+        ]
+      },
+      "workspace-line": {
+        "role": "neutral",
+        "displayName": "Workspace line",
+        "canonical": "#dce5e8",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232729",
+          "#404648",
+          "#60686a",
+          "#838b8d",
+          "#a8afb2",
+          "#d0d5d7",
+          "#eceff0"
+        ]
+      },
+      "focus": {
+        "role": "focus",
+        "displayName": "Keyboard focus",
+        "canonical": "#147f9e",
+        "tonalRamp": [
+          "#000d13",
+          "#042b37",
+          "#054d61",
+          "#17718c",
+          "#3a95b4",
+          "#72bad4",
+          "#afddef",
+          "#dcf3fc"
+        ]
+      },
+      "observed": {
+        "role": "evidence",
+        "displayName": "Observed sales",
+        "canonical": "#0b6b85",
+        "tonalRamp": [
+          "#020d12",
+          "#052b37",
+          "#054d60",
+          "#18718b",
+          "#4795af",
+          "#79b9d0",
+          "#b3dceb",
+          "#def2fa"
+        ]
+      },
+      "forecast": {
+        "role": "evidence",
+        "displayName": "Model forecast",
+        "canonical": "#ed8540",
+        "tonalRamp": [
+          "#170600",
+          "#3e1c04",
+          "#6c3205",
+          "#9b4e15",
+          "#cd6b24",
+          "#ec9661",
+          "#fcc7a9",
+          "#feeadf"
+        ]
+      },
+      "uncertainty": {
+        "role": "evidence",
+        "displayName": "Period uncertainty",
+        "canonical": "#c6bae8",
+        "tonalRamp": [
+          "#0c0a12",
+          "#292239",
+          "#483e60",
+          "#6a5e87",
+          "#8d81ab",
+          "#b1a7cc",
+          "#d6d0e9",
+          "#efecf9"
+        ]
+      },
+      "model-arima": {
+        "role": "evidence",
+        "displayName": "ARIMA bar",
+        "canonical": "#0a657e",
+        "tonalRamp": [
+          "#020d12",
+          "#012b38",
+          "#0c4d5f",
+          "#1f7089",
+          "#4a94ae",
+          "#7cb8ce",
+          "#b5dceb",
+          "#dff2fa"
+        ]
+      },
+      "model-sarima": {
+        "role": "evidence",
+        "displayName": "SARIMA bar",
+        "canonical": "#f18c45",
+        "tonalRamp": [
+          "#170600",
+          "#3e1c04",
+          "#6b3304",
+          "#9a4f14",
+          "#cb6c23",
+          "#ea9761",
+          "#fbc8a8",
+          "#feeadf"
+        ]
+      },
+      "model-prophet": {
+        "role": "evidence",
+        "displayName": "Prophet bar",
+        "canonical": "#7962b5",
+        "tonalRamp": [
+          "#0c0818",
+          "#2a1c4a",
+          "#4a357a",
+          "#6c55a6",
+          "#8f79cb",
+          "#b2a1e9",
+          "#d7ccfd",
+          "#efecfe"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "hero-heading": {
+        "displayName": "Hero heading",
+        "purpose": "Main public display at the default desktop size."
+      },
+      "section-heading": {
+        "displayName": "Section heading",
+        "purpose": "Public section headings at the default desktop size."
+      },
+      "card-heading": {
+        "displayName": "Card heading",
+        "purpose": "Supporting feature and resource titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Public body copy."
+      },
+      "hero-body": {
+        "displayName": "Hero body",
+        "purpose": "Home hero explanation with a limited reading measure."
+      },
+      "button-label": {
+        "displayName": "Button label",
+        "purpose": "Sentence-case public actions."
+      },
+      "workspace-heading": {
+        "displayName": "Workspace heading",
+        "purpose": "Operational page titles at the default desktop size."
+      },
+      "workspace-description": {
+        "displayName": "Workspace description",
+        "purpose": "Workspace page descriptions."
+      },
+      "panel-heading": {
+        "displayName": "Panel heading",
+        "purpose": "Titles within working panels."
+      },
+      "metric-value": {
+        "displayName": "Metric value",
+        "purpose": "Tabular workspace metric values."
+      },
+      "field": {
+        "displayName": "Field",
+        "purpose": "Native form controls."
+      },
+      "mobile-hero-heading": {
+        "displayName": "Mobile hero heading",
+        "purpose": "Home hero at 640px and below."
+      },
+      "mobile-section-heading": {
+        "displayName": "Mobile section heading",
+        "purpose": "Public sections at 640px and below."
+      }
+    },
+    "shadows": [
+      {
+        "name": "product-view",
+        "value": "0 13px 38px rgba(23,35,70,.13)",
+        "purpose": "Signature product preview."
+      },
+      {
+        "name": "workflow-preview",
+        "value": "0 10px 30px rgba(10,47,70,.1)",
+        "purpose": "Tabbed workflow preview."
+      },
+      {
+        "name": "mega-menu",
+        "value": "0 18px 30px rgba(4,31,46,.13)",
+        "purpose": "Full-width navigation panel."
+      },
+      {
+        "name": "floating-question",
+        "value": "0 6px 24px rgba(30,28,71,.1)",
+        "purpose": "Floating question pill."
+      },
+      {
+        "name": "floating-forecast",
+        "value": "0 9px 22px rgba(46,34,104,.1)",
+        "purpose": "Floating archived forecast tile."
+      },
+      {
+        "name": "cta-product-sheet",
+        "value": "0 10px 45px rgba(26,39,64,.1)",
+        "purpose": "Tilted CTA product sheet."
+      },
+      {
+        "name": "dialog",
+        "value": "0 25px 100px rgba(2,26,44,.2)",
+        "purpose": "Native dialog."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Shared entrance and arrow easing."
+      },
+      {
+        "name": "reveal",
+        "value": "650ms; opacity 0→1; translateY(24px)→0; once",
+        "purpose": "Scroll reveal at 12% viewport visibility; reduced motion skips the initial offset."
+      },
+      {
+        "name": "hero-heading",
+        "value": "750ms; translateY(20px)→0",
+        "purpose": "Home hero headline entrance."
+      },
+      {
+        "name": "product-entry",
+        "value": "1000ms; delay 150ms; opacity 0→1; translateY(24px)→0; rotateX(4deg)→0",
+        "purpose": "Product view entrance."
+      },
+      {
+        "name": "button-feedback",
+        "value": "200ms",
+        "purpose": "Background, text, border, and transform feedback."
+      },
+      {
+        "name": "button-arrow",
+        "value": "250ms; translateX(3px)",
+        "purpose": "Directional arrow on hover."
+      },
+      {
+        "name": "menu",
+        "value": "220ms; opacity 0↔1; translateY(-8px)↔0",
+        "purpose": "Desktop full-width menu entrance and exit."
+      },
+      {
+        "name": "workflow",
+        "value": "250ms; opacity; translateX(18px)→0→-12px",
+        "purpose": "Selected workflow preview change."
+      },
+      {
+        "name": "chart-path",
+        "value": "1500ms ease-out",
+        "purpose": "Observed SVG path drawing."
+      },
+      {
+        "name": "forecast-path",
+        "value": "600ms; delay 500ms",
+        "purpose": "Forecast path opacity entrance."
+      },
+      {
+        "name": "model-bars",
+        "value": "800ms; stagger 100ms",
+        "purpose": "Model comparison bar entry."
+      },
+      {
+        "name": "ambient-field",
+        "value": "14s ease-in-out infinite alternate",
+        "purpose": "CSS hero field drift and scale."
+      },
+      {
+        "name": "orbit-stars",
+        "value": "10–12s ease-in-out infinite",
+        "purpose": "CSS decorative 30-degree star turn."
+      },
+      {
+        "name": "floating-panels",
+        "value": "7–8s ease-in-out infinite; 6px",
+        "purpose": "Small vertical hero panel loops."
+      },
+      {
+        "name": "faq",
+        "value": "250ms; height and opacity",
+        "purpose": "FAQ disclosure."
+      },
+      {
+        "name": "skeleton",
+        "value": "1.5s ease-in-out infinite",
+        "purpose": "Workspace skeleton pulse while connecting."
+      },
+      {
+        "name": "spinner",
+        "value": "1s linear infinite",
+        "purpose": "Actual pending-task spinner."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "CSS .01ms, one iteration; no smooth scrolling; MotionConfig reducedMotion=user",
+        "purpose": "User preference applies globally; selected components also consult useReducedMotion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "public-wide-min",
+        "value": "1500px"
+      },
+      {
+        "name": "compact-desktop-max",
+        "value": "1200px"
+      },
+      {
+        "name": "workspace-navigation-max",
+        "value": "1000px"
+      },
+      {
+        "name": "public-navigation-max",
+        "value": "960px"
+      },
+      {
+        "name": "workspace-stack-max",
+        "value": "760px"
+      },
+      {
+        "name": "public-mobile-max",
+        "value": "640px"
+      },
+      {
+        "name": "workspace-mobile-max",
+        "value": "480px"
+      }
+    ],
+    "accessibility": {
+      "focusRing": "2px solid #147f9e",
+      "focusOffset": "4px actions; 2px fields; 3px table scrollers",
+      "focusOnNavy": "2px solid #f5b080",
+      "mutedText": "#4e6878",
+      "dialogs": "Native showModal; Escape and backdrop close; focus restored on unmount.",
+      "tabs": "Arrow keys, Home, End, roving tabindex, and selected-state attributes.",
+      "status": "Real pending task plus elapsed seconds; no fabricated percent progress."
+    },
+    "gradients": [
+      {
+        "name": "hero-atmosphere",
+        "value": "radial-gradient(ellipse 75% 100% at 8% 115%,rgba(237,143,72,.94),rgba(237,143,72,.17) 56%,transparent 78%),radial-gradient(ellipse 60% 100% at 100% 110%,rgba(123,92,169,.8),rgba(142,112,176,.12) 65%,transparent 85%)",
+        "purpose": "Atmospheric field over #f3f2ef."
+      },
+      {
+        "name": "period-uncertainty",
+        "value": "#8d7ac9 at .32 to .03 opacity",
+        "purpose": "Native SVG period uncertainty area; legend uses #c6bae8."
+      }
+    ],
+    "sourceFiles": [
+      "web/src/styles.css",
+      "web/src/workspace.css",
+      "web/src/components/UI.tsx",
+      "web/src/components/SiteShell.tsx",
+      "web/src/components/ProductPreview.tsx",
+      "web/src/components/Charts.tsx",
+      "web/src/pages/Workspace.tsx",
+      "web/src/pages/PublicPages.tsx",
+      "web/src/lib/format.ts",
+      "web/src/App.tsx"
+    ],
+    "tonalRampPolicy": "Eight-step OKLCH synthesis from approximately 15% to 95% lightness, reducing chroma near the ends and to fit sRGB. Ramps are documentation previews, not additional runtime palette tokens.",
+    "componentPreviewPolicy": "Self-contained, static canonical specimens; interactive application behavior lives in the referenced React components. Product and table values are the labelled archived UCI example, not current workspace results."
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main workspace entry or task action.",
+      "html": "<button type=\"button\" class=\"ds-button ds-primary\">Open workspace<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-button{display:inline-flex;justify-content:center;align-items:center;gap:15px;min-height:46px;padding:12px 24px;border:1px solid transparent;border-radius:999px;font:500 14px/1.4 'Inter Variable',Inter,Arial,sans-serif;cursor:pointer;text-decoration:none;transition:background-color .2s,color .2s,border-color .2s,transform .2s cubic-bezier(.16,1,.3,1)}.ds-button svg{flex-shrink:0;transition:transform .25s cubic-bezier(.16,1,.3,1)}.ds-button:hover svg{transform:translateX(3px)}.ds-button:focus-visible{outline:2px solid var(--focus,#147f9e);outline-offset:4px;}.ds-button:disabled{cursor:not-allowed;opacity:.45}@media(prefers-reduced-motion:reduce){.ds-button,.ds-button svg{transition-duration:.01ms}}.ds-primary{background:var(--navy,#0a2f46);color:#fff;}.ds-primary:hover,.ds-primary:active{background:#16465e;}.ds-primary svg{color:var(--orange,#ef8b42)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary route or task action.",
+      "html": "<button type=\"button\" class=\"ds-button ds-outline\">Explore the platform<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-button{display:inline-flex;justify-content:center;align-items:center;gap:15px;min-height:46px;padding:12px 24px;border:1px solid transparent;border-radius:999px;font:500 14px/1.4 'Inter Variable',Inter,Arial,sans-serif;cursor:pointer;text-decoration:none;transition:background-color .2s,color .2s,border-color .2s,transform .2s cubic-bezier(.16,1,.3,1)}.ds-button svg{flex-shrink:0;transition:transform .25s cubic-bezier(.16,1,.3,1)}.ds-button:hover svg{transform:translateX(3px)}.ds-button:focus-visible{outline:2px solid var(--focus,#147f9e);outline-offset:4px;}.ds-button:disabled{cursor:not-allowed;opacity:.45}@media(prefers-reduced-motion:reduce){.ds-button,.ds-button svg{transition-duration:.01ms}}.ds-outline{background:transparent;color:var(--navy,#0a2f46);border-color:var(--navy,#0a2f46);}.ds-outline:hover,.ds-outline:active{background:rgba(10,47,70,.06);}"
+    },
+    {
+      "name": "Light Button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Primary action on a navy section.",
+      "html": "<div class=\"ds-dark\"><button type=\"button\" class=\"ds-button ds-light\">Explore the experiment<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button></div>",
+      "css": ".ds-button{display:inline-flex;justify-content:center;align-items:center;gap:15px;min-height:46px;padding:12px 24px;border:1px solid transparent;border-radius:999px;font:500 14px/1.4 'Inter Variable',Inter,Arial,sans-serif;cursor:pointer;text-decoration:none;transition:background-color .2s,color .2s,border-color .2s,transform .2s cubic-bezier(.16,1,.3,1)}.ds-button svg{flex-shrink:0;transition:transform .25s cubic-bezier(.16,1,.3,1)}.ds-button:hover svg{transform:translateX(3px)}.ds-button:focus-visible{outline:2px solid var(--focus,#147f9e);outline-offset:4px;}.ds-button:disabled{cursor:not-allowed;opacity:.45}@media(prefers-reduced-motion:reduce){.ds-button,.ds-button svg{transition-duration:.01ms}}.ds-light{background:#fff;color:var(--navy,#0a2f46);}.ds-light:hover,.ds-light:active{background:#f6e4d5;}.ds-dark{background:#062436;padding:24px;display:inline-block}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Low-emphasis route within an open section.",
+      "html": "<button type=\"button\" class=\"ds-button ds-text\">See the methodology<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-button{display:inline-flex;justify-content:center;align-items:center;gap:15px;min-height:46px;padding:12px 24px;border:1px solid transparent;border-radius:999px;font:500 14px/1.4 'Inter Variable',Inter,Arial,sans-serif;cursor:pointer;text-decoration:none;transition:background-color .2s,color .2s,border-color .2s,transform .2s cubic-bezier(.16,1,.3,1)}.ds-button svg{flex-shrink:0;transition:transform .25s cubic-bezier(.16,1,.3,1)}.ds-button:hover svg{transform:translateX(3px)}.ds-button:focus-visible{outline:2px solid var(--focus,#147f9e);outline-offset:4px;}.ds-button:disabled{cursor:not-allowed;opacity:.45}@media(prefers-reduced-motion:reduce){.ds-button,.ds-button svg{transition-duration:.01ms}}.ds-text{background:transparent;color:var(--navy,#0a2f46);border:0;border-radius:0;padding:9px 0;justify-content:flex-start;}.ds-text:hover,.ds-text:active{color:#a24e1b;}"
+    },
+    {
+      "name": "Workspace Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A labelled native numeric field with the existing forecast-horizon guidance.",
+      "html": "<label class=\"ds-field\"><span>Forecast horizon (days)</span><input type=\"number\" min=\"1\" max=\"366\" value=\"30\" aria-describedby=\"ds-horizon-hint\"><small id=\"ds-horizon-hint\">Choose 1–366 periods at the dataset’s frequency.</small></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:10px;font:450 12px/1.6 'Inter Variable',Inter,Arial,sans-serif;min-width:0;max-width:360px;margin-bottom:20px}.ds-field>span{color:#234b60;font-weight:500}.ds-field input{box-sizing:border-box;min-height:43px;width:100%;border:1px solid #bdcdd6;border-radius:6px;background:#fff;padding:10px 12px;color:#193d52;font:400 12px/1.6 'Inter Variable',Inter,Arial,sans-serif;caret-color:var(--navy,#0a2f46)}.ds-field input:hover,.ds-field input:active{border-color:#bdcdd6}.ds-field input:focus-visible{outline:2px solid var(--focus,#147f9e);outline-offset:2px}.ds-field input::placeholder{color:var(--muted,#4e6878);opacity:1}.ds-field small{font-size:10px;font-weight:400;line-height:1.7;color:var(--muted,#4e6878)}@media(max-width:480px){.ds-field input{min-height:44px}}"
+    },
+    {
+      "name": "Public Navigation",
+      "kind": "nav",
+      "refersTo": "public-navigation",
+      "description": "Warm public navigation with a branded home link, menu trigger, and workspace action.",
+      "html": "<header class=\"ds-navigation\"><a class=\"ds-brand\" href=\"/\" aria-label=\"SalesVision home\"><svg viewBox=\"0 0 28 28\" width=\"25\" height=\"29\" aria-hidden=\"true\"><path d=\"m2 23 9-18h7L9 23z\" fill=\"currentColor\"/><path d=\"m16 23 9-18h3l-9 18z\" fill=\"#ef8b42\"/></svg><span>SalesVision</span></a><nav class=\"ds-nav-links\" aria-label=\"Main navigation\"><button type=\"button\" aria-expanded=\"false\">Platform<svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button><a href=\"/resources\">Resources</a></nav><a class=\"ds-nav-action\" href=\"/workspace\">Open workspace<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a></header>",
+      "css": ".ds-navigation{display:flex;align-items:center;gap:32px;height:76px;padding:0 30px;background:#f3f2ef;color:var(--navy,#0a2f46);font-family:'Inter Variable',Inter,Arial,sans-serif}.ds-brand{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:25px;font-weight:680;letter-spacing:-.04em;color:inherit;text-decoration:none}.ds-nav-links{display:flex;align-items:center;gap:22px;height:100%;font-size:12px}.ds-nav-links button{display:flex;align-items:center;gap:5px;height:100%;padding:0;border:0;background:none;position:relative;font:inherit;color:inherit;cursor:pointer}.ds-nav-links button::after{content:\"\";position:absolute;height:2px;background:#ef8b42;left:0;right:0;bottom:16px;transform:scaleX(0);transform-origin:left;transition:transform .2s}.ds-nav-links button:hover::after,.ds-nav-links button:active::after,.ds-nav-links button[aria-expanded=true]::after{transform:scaleX(1)}.ds-nav-links button[aria-expanded=true] svg{transform:rotate(180deg)}.ds-nav-links a{color:inherit;text-decoration:none}.ds-nav-links a:hover,.ds-nav-links a:active{text-decoration:underline}.ds-nav-action{display:inline-flex;align-items:center;gap:15px;min-height:39px;box-sizing:border-box;margin-left:auto;border-radius:999px;padding:10px 18px;color:white;background:var(--navy,#0a2f46);font-size:12px;text-decoration:none}.ds-nav-action svg{color:#ef8b42}.ds-nav-action:hover,.ds-nav-action:active{background:#16465e}.ds-brand:focus-visible,.ds-nav-links button:focus-visible,.ds-nav-links a:focus-visible,.ds-nav-action:focus-visible{outline:2px solid var(--focus,#147f9e);outline-offset:4px;}@media(max-width:640px){.ds-navigation{height:67px;padding:0 18px;gap:12px}.ds-brand{font-size:22px}.ds-nav-links{display:none}.ds-nav-action{display:none}}@media(prefers-reduced-motion:reduce){.ds-nav-links button::after{transition-duration:.01ms}}"
+    },
+    {
+      "name": "Resource Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Resource category selection, with both default and selected appearances.",
+      "html": "<div class=\"ds-filter-list\" aria-label=\"Resource category\"><button type=\"button\" class=\"ds-filter\" aria-pressed=\"true\">All resources</button><button type=\"button\" class=\"ds-filter\" aria-pressed=\"false\">Guides</button></div>",
+      "css": ".ds-filter-list{display:flex;gap:12px;flex-wrap:wrap}.ds-filter{min-height:42px;border-radius:30px;border:1px solid #bdcbd1;padding:9px 18px;font:400 12px 'Inter Variable',Inter,Arial,sans-serif;background:transparent;color:var(--navy,#0a2f46);cursor:pointer}.ds-filter[aria-pressed=true]{background:var(--navy,#0a2f46);color:white;border-color:var(--navy,#0a2f46)}.ds-filter:hover,.ds-filter:active{border-color:#bdcbd1}.ds-filter[aria-pressed=true]:hover,.ds-filter[aria-pressed=true]:active{border-color:var(--navy,#0a2f46)}.ds-filter:focus-visible{outline:2px solid var(--focus,#147f9e);outline-offset:4px;}"
+    },
+    {
+      "name": "Workspace Panel",
+      "kind": "card",
+      "refersTo": "workspace-panel",
+      "description": "Flat bordered panel with an actual archived comparison table and attached limitation.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-heading\"><h2>Measured model performance</h2><p>Recorded UCI chronological holdout · RMSE · GBP</p></div><div class=\"ds-table-scroll\" tabindex=\"0\" aria-label=\"Recorded UCI model comparison\"><table class=\"ds-table\"><thead><tr><th scope=\"col\">Model</th><th scope=\"col\">RMSE</th></tr></thead><tbody><tr><td>ARIMA</td><td>19,529.03</td></tr><tr><td>SARIMA</td><td>16,669.56</td></tr><tr><td>Prophet</td><td>17,955.77</td></tr></tbody></table></div><p class=\"ds-panel-note\">The seven-day seasonal-naive baseline scores a lower RMSE than all three fitted models.</p></section>",
+      "css": ".ds-panel{box-sizing:border-box;background:white;border:1px solid #dce5e8;border-radius:11px;padding:27px;max-width:640px;color:var(--navy,#0a2f46);font-family:'Inter Variable',Inter,Arial,sans-serif}.ds-panel-heading{margin-bottom:24px}.ds-panel-heading h2{font-size:18px;font-weight:550;letter-spacing:-.02em;line-height:1.35;margin:0}.ds-panel-heading p{font-size:12px;line-height:1.7;margin:9px 0 0;color:var(--muted,#4e6878)}.ds-table-scroll{overflow:auto;width:100%;margin:15px 0 24px}.ds-table-scroll:focus-visible{outline:2px solid var(--focus,#147f9e);outline-offset:3px}.ds-table{width:100%;border-collapse:collapse;text-align:left;font-size:11px;white-space:nowrap}.ds-table th{font-weight:550;background:#f1f5f5;color:var(--navy,#0a2f46)}.ds-table th,.ds-table td{padding:13px 12px;border-bottom:1px solid #e4eaec}.ds-table td{color:#365363;font-variant-numeric:tabular-nums}.ds-table tr:hover td{background:#fafbfc}.ds-panel-note{font-size:12px;line-height:1.8;color:#365363;margin:0}"
+    },
+    {
+      "name": "Metric Card",
+      "kind": "card",
+      "refersTo": "metric-card",
+      "description": "A tabular value, label, and provenance detail; this preview uses the archived sample.",
+      "html": "<div class=\"ds-metric\"><span>Observed sales</span><strong>£9.75m</strong><small>305 observed periods · recorded UCI example</small></div>",
+      "css": ".ds-metric{box-sizing:border-box;background:#fff;border:1px solid #dce5e8;border-radius:10px;padding:22px 20px;min-width:0;max-width:320px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:var(--navy,#0a2f46);font-family:'Inter Variable',Inter,Arial,sans-serif}.ds-metric>span{font-size:11px;color:#4d6b7c;line-height:1.6;min-height:18px}.ds-metric>strong{font-size:27px;line-height:1.3;font-weight:550;letter-spacing:-.025em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.ds-metric>small{font-size:10px;line-height:1.6;color:var(--muted,#4e6878)}"
+    },
+    {
+      "name": "Recorded Product Preview",
+      "kind": "custom",
+      "refersTo": "product-preview",
+      "description": "The signature native product view; paths and values come from web/src/data/demo.json, the archived UCI example.",
+      "html": "<div class=\"ds-product\"><div class=\"ds-preview-top\"><strong>SalesVision</strong><span>Retail workspace</span></div><div class=\"ds-preview-main\"><h3>Sales overview</h3><div class=\"ds-preview-metrics\"><div><span>Recorded revenue</span><strong>£9.75m</strong></div><div><span>30-day forecast</span><strong>£1.69m</strong></div><div><span>Selected model</span><strong>SARIMA</strong></div></div><svg class=\"ds-preview-chart\" viewBox=\"0 0 768 218\" role=\"img\" aria-label=\"Recorded UCI observed sales and archived future forecast\"><defs><linearGradient id=\"ds-period-band\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#8d7ac9\" stop-opacity=\".32\"/><stop offset=\"100%\" stop-color=\"#8d7ac9\" stop-opacity=\".03\"/></linearGradient></defs><path d=\"M694.75,79.36 L696.59,100.70 L698.42,66.06 L700.26,66.07 L702.09,63.93 L703.93,58.59 L705.77,74.64 L707.60,70.92 L709.44,95.27 L711.28,60.92 L713.11,60.91 L714.95,58.74 L716.78,53.36 L718.62,69.37 L720.46,65.63 L722.29,89.94 L724.13,55.55 L725.97,55.51 L727.80,53.30 L729.64,47.88 L731.47,63.85 L733.31,60.09 L735.15,84.37 L736.98,49.95 L738.82,49.87 L740.66,47.63 L742.49,42.17 L744.33,58.11 L746.16,54.33 L748.00,78.58 L748.00,173.42 L746.16,147.95 L744.33,149.56 L742.49,132.63 L740.66,137.07 L738.82,138.29 L736.98,137.33 L735.15,170.70 L733.31,145.26 L731.47,146.90 L729.64,130.00 L727.80,134.47 L725.97,135.73 L724.13,134.81 L722.29,168.21 L720.46,142.81 L718.62,144.46 L716.78,127.60 L714.95,132.11 L713.11,133.41 L711.28,132.52 L709.44,165.96 L707.60,140.60 L705.77,142.27 L703.93,125.45 L702.09,130.00 L700.26,131.34 L698.42,130.52 L696.59,164.24 L694.75,140.88 Z\" fill=\"url(#ds-period-band)\"/><path d=\"M8.00,100.50 L9.84,116.91 L11.67,117.69 L15.34,136.49 L17.18,106.81 L19.02,118.43 L20.85,119.58 L22.69,108.56 L24.53,102.13 L28.20,155.16 L30.03,131.21 L31.87,121.36 L33.71,139.05 L35.54,114.11 L37.38,120.44 L41.05,168.00 L42.89,145.26 L44.72,115.74 L46.56,169.83 L48.40,162.35 L70.43,158.19 L72.27,180.00 L74.10,128.55 L75.94,141.97 L79.61,157.19 L81.45,145.99 L83.29,88.38 L85.12,146.29 L86.96,150.82 L88.79,115.37 L92.47,168.53 L94.30,139.30 L96.14,153.26 L97.98,144.15 L99.81,154.17 L101.65,135.70 L105.32,164.35 L107.16,144.18 L108.99,140.99 L110.83,152.19 L112.67,150.08 L114.50,153.41 L118.17,169.41 L120.01,148.40 L121.85,140.39 L123.68,150.14 L125.52,147.10 L127.35,144.93 L131.03,173.37 L132.86,144.22 L134.70,150.56 L136.54,155.89 L138.37,160.20 L140.21,151.01 L143.88,170.62 L145.72,143.30 L147.55,129.28 L149.39,145.27 L151.23,143.12 L153.06,156.90 L156.73,165.28 L158.57,146.49 L160.41,135.29 L162.24,142.55 L164.08,148.01 L165.92,154.12 L169.59,165.40 L171.42,149.21 L173.26,144.30 L175.10,153.77 L176.93,130.60 L178.77,152.21 L182.44,165.26 L184.28,137.62 L186.11,144.90 L187.95,149.00 L189.79,144.13 L191.62,148.89 L195.30,172.47 L197.13,143.78 L198.97,150.65 L200.80,149.96 L202.64,126.69 L204.48,155.79 L208.15,148.91 L209.99,156.31 L211.82,136.58 L213.66,146.20 L215.49,129.65 L217.33,137.45 L221.00,166.07 L222.84,152.57 L224.67,84.79 L226.51,136.35 L228.35,136.99 L230.18,145.72 L233.86,168.85 L235.69,144.82 L237.53,140.49 L239.36,155.11 L241.20,153.86 L243.04,147.16 L246.71,165.57 L248.55,148.73 L250.38,144.75 L252.22,146.37 L254.05,131.32 L255.89,140.53 L259.56,161.16 L261.40,135.43 L263.24,146.45 L265.07,140.64 L266.91,136.73 L276.09,137.54 L277.93,144.14 L279.76,149.88 L285.27,168.73 L288.94,152.03 L290.78,141.67 L292.62,139.97 L294.45,130.77 L298.12,153.09 L299.96,143.52 L301.80,117.76 L303.63,134.04 L305.47,98.82 L307.31,137.33 L310.98,164.83 L312.81,144.55 L314.65,107.15 L316.49,132.59 L318.32,132.57 L320.16,143.26 L323.83,145.97 L325.67,137.34 L327.50,129.03 L329.34,146.04 L331.18,134.08 L333.01,140.65 L336.68,168.41 L340.36,148.92 L342.19,151.27 L344.03,135.01 L345.87,155.81 L349.54,144.23 L351.37,155.76 L353.21,128.22 L355.05,121.23 L356.88,117.83 L358.72,148.17 L362.39,161.45 L364.23,151.03 L366.06,124.83 L367.90,117.00 L369.74,132.86 L371.57,150.46 L375.25,148.40 L377.08,133.70 L378.92,147.92 L380.75,149.15 L382.59,145.88 L384.43,166.55 L388.10,169.78 L389.94,155.72 L391.77,132.10 L393.61,149.18 L395.44,120.05 L397.28,160.54 L400.95,170.04 L402.79,119.62 L404.63,124.67 L406.46,143.23 L408.30,136.52 L410.13,142.49 L413.81,170.42 L415.64,148.31 L417.48,143.74 L419.32,162.60 L421.15,134.91 L422.99,158.81 L426.66,155.25 L428.50,140.37 L430.33,112.81 L432.17,141.87 L434.00,137.05 L435.84,151.50 L439.51,142.97 L441.35,142.69 L443.19,149.84 L445.02,144.17 L446.86,104.37 L448.69,154.04 L452.37,133.71 L454.20,149.72 L456.04,158.19 L457.88,142.18 L459.71,97.34 L461.55,149.81 L465.22,168.08 L467.06,151.54 L468.89,142.78 L470.73,141.65 L472.57,82.68 L474.40,164.66 L478.07,171.13 L479.91,155.21 L481.75,152.70 L483.58,112.71 L485.42,107.65 L487.26,155.15 L490.93,158.72 L492.76,140.99 L494.60,143.92 L496.44,128.97 L498.27,148.27 L500.11,144.19 L503.78,163.69 L507.45,136.15 L509.29,156.65 L511.13,128.68 L512.96,122.81 L516.64,155.46 L518.47,129.28 L520.31,140.89 L522.14,132.87 L523.98,142.66 L525.82,139.22 L529.49,131.10 L531.33,139.58 L533.16,105.53 L535.00,147.08 L536.83,94.81 L538.67,143.79 L542.34,157.21 L544.18,116.91 L546.01,33.62 L547.85,121.22 L549.69,102.56 L551.52,125.87 L555.20,136.72 L557.03,140.11 L558.87,130.72 L560.70,120.64 L562.54,120.54 L564.38,119.84 L568.05,162.58 L569.89,93.13 L571.72,114.23 L573.56,78.57 L575.39,104.90 L577.23,115.16 L580.90,162.19 L582.74,119.48 L584.58,127.40 L586.41,139.24 L588.25,128.98 L590.08,131.42 L593.76,149.40 L595.59,115.78 L597.43,118.99 L599.27,130.39 L601.10,97.65 L602.94,94.79 L606.61,161.69 L608.45,127.21 L610.28,124.04 L612.12,127.96 L613.96,115.23 L615.79,125.69 L619.46,132.31 L621.30,113.92 L623.14,139.98 L624.97,118.19 L626.81,94.98 L628.65,98.59 L632.32,121.26 L634.15,85.49 L635.99,103.13 L637.83,95.27 L639.66,86.87 L641.50,105.52 L645.17,133.67 L647.01,29.85 L648.84,97.92 L650.68,92.88 L652.52,98.26 L654.35,114.50 L658.02,131.84 L659.86,114.15 L661.70,95.65 L663.53,74.30 L665.37,114.44 L667.21,111.32 L670.88,150.77 L672.71,104.72 L674.55,82.56 L676.39,99.82 L678.22,110.04 L680.06,102.55 L683.73,145.49 L685.57,101.67 L687.40,106.32 L689.24,78.79 L691.08,70.42 L692.91,135.50\" fill=\"none\" stroke=\"#0b6b85\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><path d=\"M694.75,110.12 L696.59,132.47 L698.42,98.29 L700.26,98.70 L702.09,96.97 L703.93,92.02 L705.77,108.45 L707.60,105.76 L709.44,130.62 L711.28,96.72 L713.11,97.16 L714.95,95.43 L716.78,90.48 L718.62,106.91 L720.46,104.22 L722.29,129.08 L724.13,95.18 L725.97,95.62 L727.80,93.89 L729.64,88.94 L731.47,105.37 L733.31,102.68 L735.15,127.54 L736.98,93.64 L738.82,94.08 L740.66,92.35 L742.49,87.40 L744.33,103.84 L746.16,101.14 L748.00,126.00\" fill=\"none\" stroke=\"#ed8540\" stroke-width=\"2.7\" stroke-dasharray=\"5 3\"/></svg><div class=\"ds-preview-footer\"><span>Recorded UCI experiment</span><span>GBP net revenue</span></div><p class=\"ds-preview-caveat\">The seasonal-naive baseline performs better on this sample. <a href=\"/resources/real-data-results\">Explore the results</a></p></div></div>",
+      "css": ".ds-product{background:#fff;border-radius:8px;box-shadow:0 13px 38px rgba(23,35,70,.13);overflow:hidden;color:var(--navy,#0a2f46);font-family:'Inter Variable',Inter,Arial,sans-serif;max-width:680px}.ds-preview-top{height:36px;padding:0 16px;border-bottom:1px solid #e2e8ed;display:flex;align-items:center;justify-content:space-between;font-size:9px;color:var(--muted,#4e6878)}.ds-preview-top strong{font-weight:650;color:var(--navy,#0a2f46);font-size:11px}.ds-preview-main{padding:16px 14px 11px;min-width:0}.ds-preview-main h3{font-size:13px;margin:0 0 17px;font-weight:600;letter-spacing:-.02em}.ds-preview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:12px;border-bottom:1px solid #ecf0f2;margin-bottom:10px}.ds-preview-metrics>div{display:flex;flex-direction:column;gap:7px}.ds-preview-metrics span{font-size:7.5px;line-height:1.4;color:var(--muted,#4e6878)}.ds-preview-metrics strong{font-size:15px;letter-spacing:-.025em;font-weight:600}.ds-preview-chart{display:block;width:100%;height:auto;overflow:visible}.ds-preview-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:7px;color:var(--muted,#4e6878);padding-top:10px;border-top:1px solid #edf1f4}.ds-preview-caveat{font-size:8.5px;line-height:1.65;color:var(--muted,#4e6878);margin:16px 0 0}.ds-preview-caveat a{color:inherit;text-decoration:underline;text-underline-offset:4px}.ds-preview-caveat a:hover,.ds-preview-caveat a:active{color:#a24e1b}.ds-preview-caveat a:focus-visible{outline:2px solid var(--focus,#147f9e);outline-offset:4px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Evidence in view",
+    "overview": "SalesVision presents measured sales forecasting through spacious, product-led public pages and a denser working interface. The visual authority is the user's pinned Anaplan reference: large navy typography, warm orange and purple atmospheric fields, pill actions, full-width navigation menus, product views, and a navy footer. Inter Variable is both the display face and the workhorse. This is a code-led translation of that reference, with SalesVision's own content and evidence.\n\nThe public site invites exploration through open sections, readable headlines, workflow tabs, and real product charts. The workspace shifts to white, bordered panels on a cool canvas, a navy navigation rail, compact forms, and tabular numbers. Native SVG and CSS supply the mark, icons, charts, and resource artwork; the font is self-hosted. Existing documentation images outside the website scope remain unchanged. The recorded UCI example stays visibly labelled, and numerical claims retain their source and limitations.",
+    "keyCharacteristics": [
+      "Navy structure with orange and purple atmosphere.",
+      "One variable sans-serif across expressive and operational scales.",
+      "Spacious public storytelling; compact, explicit workspace controls.",
+      "Native product evidence, thin stroke icons, and restrained depth.",
+      "Useful motion, visible keyboard focus, and reduced-motion support."
+    ],
+    "rules": [
+      {
+        "name": "The Evidence Color Rule",
+        "body": "Keep observed sales, model forecasts, and period uncertainty visually distinct and named; preserve gaps for unknown observations.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Densities Rule",
+        "body": "Keep open, large-scale composition on public pages and compact bordered task groups in the workspace; preserve the same navy, font, actions, and evidence language across both.",
+        "section": "layout"
+      },
+      {
+        "name": "The Visible Assumptions Rule",
+        "body": "Keep source, observed-versus-unknown status, units, evaluation context, and baseline limitations attached to results; action labels name the task in sentence case.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do retain navy `#0a2f46`, Inter Variable, warm orange/purple fields, and pill actions as the pinned visual direction.",
+      "Do use `#4e6878` for secondary text on light surfaces and preserve the 2px visible focus outline.",
+      "Do use the public container and section spacing, then the compact bordered workspace grammar for operational tasks.",
+      "Do distinguish observed data, dashed model forecasts, period uncertainty, and unknown calendar gaps with labels as well as color.",
+      "Do label archived UCI evidence, source units, illustrative keys, and baseline limitations where those results appear.",
+      "Do honor reduced motion and use native SVG, CSS, and self-hosted fonts for website visuals."
+    ],
+    "donts": [
+      "Don't replace the pinned navy and Inter system with an unrelated palette, display face, or visual-world concept.",
+      "Don't give every workspace panel a floating shadow or every public section a boxed-card treatment.",
+      "Don't present archived example values as a newly computed workspace result or a promise of future accuracy.",
+      "Don't invent customer logos, testimonials, pricing, company news, or unsupported product capabilities.",
+      "Don't hide missing observations, units, uncertainty, simple baselines, or explicit preparation choices behind decorative charts.",
+      "Don't use raster screenshots as live controls, unlabeled icon buttons, or motion that ignores the user's preference."
+    ]
+  }
+}

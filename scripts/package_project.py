@@ -9,9 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 TOP_LEVEL_FILES = (
     "app.py", "README.md", "requirements.txt", "requirements-dev.txt", "constraints.txt",
     "pyproject.toml", ".env.example", ".gitignore", ".gitattributes", ".streamlit/config.toml",
+    "requirements-web.txt", "serve_website.py", "PRODUCT.md", "DESIGN.md",
+    ".impeccable/design.json", ".impeccable/surfaces/website.md",
     "outputs/SalesVision_Faculty_Demonstration_and_User_Guide.pdf",
 )
-DIRECTORIES = ("src", "config", "assets", "scripts", "tests", "docs", "notebooks", "data/sample", "outputs/experiments/uci_daily")
+DIRECTORIES = ("src", "config", "assets", "scripts", "tests", "docs", "notebooks", "data/sample", "outputs/experiments/uci_daily", "web")
 MARKERS = ("data/source/.gitkeep", "data/uploads/.gitkeep", "data/processed/.gitkeep", "models/.gitkeep", "outputs/.gitkeep")
 
 
@@ -30,7 +32,7 @@ def main() -> None:
         if not directory.is_dir():
             raise FileNotFoundError(f"Required project directory is missing: {relative}")
         sources.extend(path for path in directory.rglob("*") if path.is_file())
-    excluded_parts = {"__pycache__", ".ipynb_checkpoints", ".pytest_cache", ".ruff_cache", ".venv"}
+    excluded_parts = {"__pycache__", ".ipynb_checkpoints", ".pytest_cache", ".ruff_cache", ".venv", "node_modules", ".vite"}
     sources = sorted({
         path for path in sources
         if not set(path.relative_to(ROOT).parts) & excluded_parts
