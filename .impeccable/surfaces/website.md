@@ -10,7 +10,7 @@ Scope: home, platform, three solution pages, resource library and guides, about,
 
 **THESIS:** Present measured sales forecasting with the same spacious, product-led enterprise website grammar as the requested reference.
 
-**OWN-WORLD:** Deep navy `#0a2f46`, warm off-white, white working panels, orange actions and warm orange/purple atmospheric fields; Inter variable typography, thin stroke icons, pill actions, open sections, and full-width menus.
+**OWN-WORLD:** Deep navy `#0a2f46`, warm off-white, white working panels, orange actions and warm orange/purple atmospheric fields; Playfair Display headings with Inter controls and data, thin stroke icons, pill actions, open sections, and full-width menus.
 
 **STORY:** Understand the platform, explore the real UCI example, choose a use case or guide, then open a functioning workspace to load, prepare, evaluate, forecast, and export.
 
@@ -22,4 +22,8 @@ Scope: home, platform, three solution pages, resource library and guides, about,
 
 ## Interaction and motion
 
-Full-width accessible menus, site search, mobile drawer, native links for real routes, workflow tabs, resource filtering, guided walkthrough, scroll reveals, animated chart paths, restrained ambient hero motion. Respect reduced motion. The workspace performs real Python calculations; no invented loading progress or unsupported generated results.
+Full-width accessible menus, site search, mobile navigation, native links for real routes, workflow tabs, resource filtering, guided walkthrough, scroll reveals, animated chart paths, restrained ambient hero motion. Respect reduced motion. The workspace performs real Python calculations; no invented loading progress or unsupported generated results.
+
+## Confirmed refinement
+
+User: "add a nav bar instead of a side bar ... like what we did in my personal website ... use Playfair Display ... don’t use this ai generate like icons". The workspace now uses the portfolio’s text-only floating capsule, an outlined active link, and a two-column mobile Menu disclosure, in SalesVision colors. Source reference is the personal website’s `github-portfolio/assets/site.css` and `motion.css`. Headings and branding use Playfair Display; controls and data retain Inter. Decorative glyphs and preview rails are removed.

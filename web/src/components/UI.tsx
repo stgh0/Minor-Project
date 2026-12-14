@@ -25,4 +25,4 @@ export function tabKeyboard(event:KeyboardEvent<HTMLButtonElement>,index:number,
   event.preventDefault();select(next);
   event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
 }
-export function EmptyState({title,description,to='/workspace/data',action='Choose a dataset'}:{title:string;description:string;to?:string;action?:string}){return <div className="empty-state"><svg viewBox="0 0 80 64" aria-hidden="true"><path d="M8 52h64M16 44V28m16 16V16m16 28V8m16 36V24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><path d="m16 16 15-8 16 0 17 10" fill="none" stroke="#ed8540" strokeWidth="2"/></svg><h2>{title}</h2><p>{description}</p><Action to={to}>{action}</Action></div>;}
+export function EmptyState({title,description,to='/workspace/data',action='Choose a dataset'}:{title:string;description:string;to?:string;action?:string}){return <div className="empty-state"><h2>{title}</h2><p>{description}</p><Action to={to}>{action}</Action></div>;}

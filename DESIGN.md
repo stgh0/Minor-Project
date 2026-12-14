@@ -23,19 +23,19 @@ colors:
   model-prophet: "#7962b5"
 typography:
   hero-heading:
-    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
-    fontSize: "60px"
+    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
+    fontSize: "clamp(48px, 4.7vw, 64px)"
     fontWeight: 500
     lineHeight: 1.17
     letterSpacing: "-0.035em"
   section-heading:
-    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
+    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
     fontSize: "44px"
     fontWeight: 500
     lineHeight: 1.18
     letterSpacing: "-0.032em"
   card-heading:
-    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
+    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
     fontSize: "22px"
     fontWeight: 500
     lineHeight: 1.35
@@ -56,8 +56,8 @@ typography:
     fontWeight: 500
     lineHeight: 1.4
   workspace-heading:
-    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
-    fontSize: "30px"
+    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
+    fontSize: "36px"
     fontWeight: 550
     lineHeight: 1.25
     letterSpacing: "-0.03em"
@@ -67,8 +67,8 @@ typography:
     fontWeight: 400
     lineHeight: 1.7
   panel-heading:
-    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
-    fontSize: "18px"
+    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
+    fontSize: "24px"
     fontWeight: 550
     lineHeight: 1.35
     letterSpacing: "-0.02em"
@@ -83,13 +83,13 @@ typography:
     fontSize: "12px"
     lineHeight: 1.6
   mobile-hero-heading:
-    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
+    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
     fontSize: "43px"
     fontWeight: 500
     lineHeight: 1.18
     letterSpacing: "-0.035em"
   mobile-section-heading:
-    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
+    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
     fontSize: "33px"
     fontWeight: 500
     lineHeight: 1.2
@@ -171,6 +171,13 @@ components:
     backgroundColor: "{colors.white}"
     textColor: "{colors.navy}"
     rounded: "{rounded.preview}"
+  workspace-navigation:
+    backgroundColor: '#f9f9f5'
+    textColor: '{colors.navy}'
+    borderRadius: '100px'
+    borderColor: '#c8d1d4'
+    minHeight: '68px'
+
 ---
 
 # Design System: SalesVision
@@ -179,16 +186,16 @@ components:
 
 **Creative North Star: "Evidence in view"**
 
-SalesVision presents measured sales forecasting through spacious, product-led public pages and a denser working interface. The visual authority is the user's pinned Anaplan reference: large navy typography, warm orange and purple atmospheric fields, pill actions, full-width navigation menus, product views, and a navy footer. Inter Variable is both the display face and the workhorse. This is a code-led translation of that reference, with SalesVision's own content and evidence.
+SalesVision presents measured sales forecasting through spacious, product-led public pages and a denser working interface. The visual authority is the user's pinned Anaplan reference: large navy typography, warm orange and purple atmospheric fields, pill actions, full-width navigation menus, product views, and a navy footer. The user’s subsequent typography request pins Playfair Display for headings and branding, while Inter Variable carries body copy, controls, metrics, tables, and the compact product preview. This is a code-led translation of that reference, with SalesVision's own content and evidence.
 
-The public site invites exploration through open sections, readable headlines, workflow tabs, and real product charts. The workspace shifts to white, bordered panels on a cool canvas, a navy navigation rail, compact forms, and tabular numbers. Native SVG and CSS supply the mark, icons, charts, and resource artwork; the font is self-hosted. Existing documentation images outside the website scope remain unchanged. The recorded UCI example stays visibly labelled, and numerical claims retain their source and limitations.
+The public site invites exploration through open sections, readable headlines, workflow tabs, and real product charts. The workspace shifts to white, bordered panels on a cool canvas, a floating text-only capsule navbar, compact forms, and tabular numbers. Native SVG and CSS supply the mark and actual charts. Resource covers use typography; decorative feature glyphs, sparkle ornaments, and preview icon strips are absent. Both variable font families are self-hosted. Existing documentation images outside the website scope remain unchanged. The recorded UCI example stays visibly labelled, and numerical claims retain their source and limitations.
 
 **Key Characteristics:**
 
 - Navy structure with orange and purple atmosphere.
-- One variable sans-serif across expressive and operational scales.
+- Playfair Display headings and branding, paired with Inter for dense reading and controls.
 - Spacious public storytelling; compact, explicit workspace controls.
-- Native product evidence, thin stroke icons, and restrained depth.
+- Native product evidence, text navigation, and restrained depth; glyphs are reserved for useful control and status affordances.
 - Useful motion, visible keyboard focus, and reduced-motion support.
 
 ## Colors
@@ -197,7 +204,7 @@ The palette combines a deep structural navy with warm atmosphere and cool workin
 
 ### Primary
 
-- **Navy** (`navy`): Headings, primary actions, announcement strip, footer, and workspace rail.
+- **Navy** (`navy`): Headings, primary actions, announcement strip, footer, and workspace navigation text.
 - **Deep navy** (`deep`): Dark evidence sections; white panels and pale text sit above it.
 - **Body blue** (`body`): Public body copy and table values.
 - **Muted blue** (`muted`): Secondary text, placeholders, metric details, and chart labels on light surfaces. Pale foregrounds on navy use their separate existing literals.
@@ -227,7 +234,7 @@ Readiness labels are green (`#e6f3eb` / `#26684d`); attention labels are warm (`
 
 ## Typography
 
-**Display / Body / Labels:** `'Inter Variable', Inter, Arial, sans-serif`, loaded from `@fontsource-variable/inter`. The same family carries both the broad public hierarchy and compact workspace labels. Generic monospace appears only for provenance hashes and diagnostic blocks.
+**Display:** `'Playfair Display Variable', 'Playfair Display', Georgia, serif`, loaded from `@fontsource-variable/playfair-display`. Headings and the SalesVision brand use it. **Body / Labels / Data:** `'Inter Variable', Inter, Arial, sans-serif`, loaded from `@fontsource-variable/inter`. Dense controls, metrics, tables, and mini product-preview headings retain Inter. Generic monospace appears only for provenance hashes and diagnostic blocks.
 
 ### Hierarchy
 
@@ -247,7 +254,7 @@ Public content uses a centered container with a 1240px maximum and 56px side gut
 
 The home hero is a `1fr / 1.08fr` composition with a 42px gap; below 960px, copy precedes the product view in a single column. Supporting public grids use four capabilities, three resource cards, and two-column split sections; they collapse in stages. Workflow tabs change from a vertical list to a horizontal strip below 960px. The initial public navigation is 76px tall, then 72px below 960px and 67px below 640px. Desktop menus become a right-side native dialog drawer below 960px. At mobile size the header action is removed from the bar while the hero and drawer retain the workspace entry.
 
-The workspace uses a fixed 235px rail, a 65px sticky header, and a body offset matching the rail. The rail narrows to 215px below 1200px and becomes a dialog navigation below 1000px. Main content has 35px desktop padding and a 1550px maximum. At 480px and below, side padding is 16px and the header is 59px tall. Four metric cards become two columns below 760px; the chart pair, model choices, and dataset-loading cards become single columns. Forms retain two columns until 480px. Tables stay horizontally scrollable and keyboard focusable.
+The workspace uses the personal portfolio’s floating capsule navigation pattern, translated to navy and warm white. The fixed navbar sits 22px from the top, is at most 1260px wide, has a 100px radius, and uses text links with an outlined active pill. It becomes a two-column disclosure menu at 900px; Menu / Close, Escape, outside click, and route selection control it. At 640px, the outer navbar inset is 14px. Main content is at most 1240px, with 56px desktop and 18px phone side insets. Breadcrumb, real status, Refresh, Guide, and active dataset context sit below the navbar. No sidebar or body offset remains. Four metric cards still become two columns below 760px; operational panels and forms preserve their existing responsive stacking. Tables remain internally scrollable.
 
 **The Two Densities Rule.** Keep open, large-scale composition on public pages and compact bordered task groups in the workspace; preserve the same navy, font, actions, and evidence language across both.
 
@@ -270,15 +277,15 @@ The application sets `MotionConfig reducedMotion="user"`. Reveals, product entry
 
 ## Shapes
 
-Actions use full pills. Product previews use an 8px curve, workspace panels 11px, metric cards 10px, form fields 6px, state labels 5px, and dialogs 12px. Resource artwork uses 6px corners. Borders are usually 1px. Charts retain slim strokes, square-ended data bars with a 2px track radius, and thin gridlines. The brand is a native SVG of angled navy and orange strokes, while interface icons use a consistent 1.6 stroke width.
+Actions use full pills. Product previews use an 8px curve, workspace panels 11px, metric cards 10px, form fields 6px, state labels 5px, and dialogs 12px. Resource artwork uses 6px corners. Borders are usually 1px. Charts retain slim strokes, square-ended data bars with a 2px track radius, and thin gridlines. The brand retains its native SVG angled navy and orange strokes. Navigation has no icon list; ordinary arrows, upload/search controls, and real status symbols remain functional affordances.
 
-Pills are for actions and filters; panels use modest rectangular curves so tables, forms, and charts remain orderly. The mobile public navigation is a square-edged full-height drawer; the mobile workspace navigation remains a bounded dialog.
+Pills are for actions and filters; panels use modest rectangular curves so tables, forms, and charts remain orderly. The mobile public navigation is a square-edged full-height drawer; the mobile workspace navigation expands within the floating capsule.
 
 ## Components
 
 **Buttons — calm pills with a directional cue.** Primary actions have a navy fill, white label, and orange arrow; hover fill is `#16465e`. Outline actions use a 1px navy boundary and gain `rgba(10,47,70,.06)` on hover. Light actions sit on dark sections and hover to `#f6e4d5`. Text actions use no fill or rounded container and hover to `#a24e1b`. Public actions use 12px / 24px padding and a 46px minimum height; workspace actions use 11px / 19px and a 43px minimum. Arrows travel right on hover. Disabled native buttons use `.45` opacity and a not-allowed cursor. No additional custom pressed treatment is defined.
 
-**Navigation — broad public exploration, persistent workspace context.** The sticky public header changes from warm base to white after 24px of scroll or while a menu is open. Desktop menu triggers use an orange underline and rotating chevron; menus contain a tonal rail, useful links, and a product-evidence panel. Escape and backdrop close menus. Search and mobile navigation use native dialogs. The workspace rail uses pale text, 7px link corners, `#17465e` hover, `#25566c` active fill, and a warm active icon. The active dataset remains visible in the rail.
+**Navigation — broad public exploration, persistent workspace context.** The sticky public header changes from warm base to white after 24px of scroll or while a menu is open. Desktop menu triggers use an orange underline and rotating chevron; menus contain a tonal rail, useful links, and a product-evidence panel. Escape and backdrop close menus. Search and mobile navigation use native dialogs. The workspace capsule is warm white with a 1px #c8d1d4 outline, a subtle downward shadow, and navy text. Its active link has a navy outline and #fff8ef fill. The mobile open menu has an opaque #f9f9f5 surface. The active dataset stays visible below the navbar.
 
 **Tabs and chips — explicit selection.** Public workflow tabs use a warm selected label and a 2px orange rule. Workspace tabs use a navy selected label and a 2px `#df7e3a` rule. Both support arrow keys, Home, and End. Resource filter chips have a 1px `#bdcbd1` border, 30px radius, 9px / 18px padding, and a navy selected fill. Readiness chips are informational labels, not buttons.
 
@@ -286,11 +293,11 @@ Pills are for actions and filters; panels use modest rectangular curves so table
 
 **Inputs — label, control, explanation.** Fields use a 1px `#bdcdd6` border, white fill, 6px radius, and 10px / 12px padding with a 43px minimum height, rising to 44px at 480px and below. Labels and helper copy remain adjacent. Native select, checkbox, file input, and details controls provide the interaction; selected model choices use `#f2f8f9` with a `#8aaebf` border. The upload zone uses a dashed border and changes to `#edf6f7` with `#14718f` while dragging. Errors and warnings appear as explicit messages, with failures retaining their model or task name.
 
-**Product preview and evidence charts — actual data, visible boundaries.** The signature product view combines a compact top bar, icon rail, three metrics, a native SVG sales chart or comparison, and an evidence sidebar. Floating panels use the archived UCI example and keep the “Recorded example” label. The quality calendar is explicitly illustrative. Unknown observations break the line, forecasts are dashed, and period uncertainty remains distinct. Chart axes and tables use source units; en-GB formatting supplies dates and numbers, with up to two decimal places for metrics, percentage suffixes for MAPE and sMAPE, and an em dash for absent values. Baseline limitations stay beside comparative claims.
+**Product preview and evidence charts — actual data, visible boundaries.** The signature product view combines a compact top bar with text navigation, three metrics, a native SVG sales chart or comparison, and an evidence sidebar. Floating panels use the archived UCI example and keep the “Recorded example” label. The quality calendar is explicitly illustrative. Unknown observations break the line, forecasts are dashed, and period uncertainty remains distinct. Chart axes and tables use source units; en-GB formatting supplies dates and numbers, with up to two decimal places for metrics, percentage suffixes for MAPE and sMAPE, and an em dash for absent values. Baseline limitations stay beside comparative claims.
 
 **Dialogs, messages, and empty states — name the next useful step.** Native dialogs constrain height, scroll internally, support Escape and backdrop dismissal, and restore focus on close. Search filters real routes. Guided walkthrough steps, resource filters, and FAQ accordions keep their plain interaction names. Empty states describe what data or evaluation is missing and provide a route to the next task. Loading states show a skeleton or the real pending task with elapsed seconds. Notices are dismissible; errors use `role="alert"`, and work and success use status announcements.
 
-Keyboard focus uses a 2px `focus` outline: 4px offset on buttons, links, and summaries, 2px on fields, and 3px around table scrollers. Workspace navigation uses `#f5b080` for focus on navy. Keep the skip links, semantic controls, selected-state attributes, and dialog focus behavior. Icon-only controls require an accessible name.
+Keyboard focus uses a 2px `focus` outline: 4px offset on buttons, links, and summaries, 2px on fields, and 3px around table scrollers. Workspace navigation uses the same 2px blue focus ring on its light surface; menu links keep visible text labels. Keep the skip links, semantic controls, selected-state attributes, and dialog focus behavior. Icon-only controls require an accessible name.
 
 **The Visible Assumptions Rule.** Keep source, observed-versus-unknown status, units, evaluation context, and baseline limitations attached to results; action labels name the task in sentence case.
 
@@ -298,7 +305,7 @@ Keyboard focus uses a 2px `focus` outline: 4px offset on buttons, links, and sum
 
 ### Do:
 
-- **Do** retain navy `#0a2f46`, Inter Variable, warm orange/purple fields, and pill actions as the pinned visual direction.
+- **Do** retain navy `#0a2f46`, Playfair Display headings, Inter reading text, warm orange/purple fields, and pill actions as the pinned visual direction.
 - **Do** use `#4e6878` for secondary text on light surfaces and preserve the 2px visible focus outline.
 - **Do** use the public container and section spacing, then the compact bordered workspace grammar for operational tasks.
 - **Do** distinguish observed data, dashed model forecasts, period uncertainty, and unknown calendar gaps with labels as well as color.
@@ -307,9 +314,13 @@ Keyboard focus uses a 2px `focus` outline: 4px offset on buttons, links, and sum
 
 ### Don't:
 
-- **Don't** replace the pinned navy and Inter system with an unrelated palette, display face, or visual-world concept.
+- **Don't** replace the pinned navy, Playfair Display, and Inter system with an unrelated palette, display face, or visual-world concept.
 - **Don't** give every workspace panel a floating shadow or every public section a boxed-card treatment.
 - **Don't** present archived example values as a newly computed workspace result or a promise of future accuracy.
 - **Don't** invent customer logos, testimonials, pricing, company news, or unsupported product capabilities.
 - **Don't** hide missing observations, units, uncertainty, simple baselines, or explicit preparation choices behind decorative charts.
 - **Don't** use raster screenshots as live controls, unlabeled icon buttons, or motion that ignores the user's preference.
+
+## Navigation and typography update
+
+The 14 December 2026 request replaces the sidebar with the floating capsule used by the user’s personal portfolio and explicitly selects Playfair Display. Reference source: `C:/Users/shiv/Documents/ChatGPT/personal website/github-portfolio/assets/site.css` and `motion.css`. Their rounded container, text-link spacing, outlined active state, and two-column mobile disclosure inform the workspace. The SalesVision home page supplies navy, warm white, orange, and purple. Dense data stays in Inter; decorative sparkle and feature icon strips are removed. `web/src/refinements.css` owns the current typography and shell layout.

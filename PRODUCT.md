@@ -36,3 +36,7 @@ The name is SalesVision. Anaplan supplies the requested visual reference: large 
 - Users explicitly choose cleaning and imputation policies.
 - Navigation, motion, and responsive behavior support the working product.
 - Use real routes, useful interactions, and accessible controls.
+
+## Confirmed navigation and typography
+
+On 14 December 2026 the user requested the personal portfolio’s floating top navbar instead of the workspace sidebar, matching the SalesVision home page theme. Playfair Display is explicitly selected for website headings and branding. Body copy and dense data retain Inter for legibility. Decorative sparkle glyphs and navigation/feature icon strips are removed; navigation uses text labels.
