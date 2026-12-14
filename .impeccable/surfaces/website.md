@@ -29,3 +29,7 @@ Full-width accessible menus, site search, mobile navigation, native links for re
 User: "add a nav bar instead of a side bar ... like what we did in my personal website ... use Playfair Display ... don’t use this ai generate like icons". The workspace now uses the portfolio’s text-only floating capsule, an outlined active link, and a two-column mobile Menu disclosure, in SalesVision colors. Source reference is the personal website’s `github-portfolio/assets/site.css` and `motion.css`. Headings, branding, controls, and data now use the original Inter Variable family. Decorative glyphs and preview rails are removed.
 
 The latest font request restores Inter Variable; the floating text navbar and decorative-icon cleanup remain.
+
+## Workspace copy simplification
+
+The user requested removal of repeated explanatory captions and the Active dataset/No dataset selected strip. Workspace page headings now use direct names. Page, panel, empty-state, upload, and export introductions are removed. Data labels, required-input help, model warnings, actual inventory recommendations, and report assumptions remain. The visual system and public marketing pages are preserved.

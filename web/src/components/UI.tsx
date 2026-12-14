@@ -25,4 +25,4 @@ export function tabKeyboard(event:KeyboardEvent<HTMLButtonElement>,index:number,
   event.preventDefault();select(next);
   event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
 }
-export function EmptyState({title,description,to='/workspace/data',action='Choose a dataset'}:{title:string;description:string;to?:string;action?:string}){return <div className="empty-state"><h2>{title}</h2><p>{description}</p><Action to={to}>{action}</Action></div>;}
+export function EmptyState({title,to='/workspace/data',action='Choose a dataset'}:{title:string;to?:string;action?:string}){return <div className="empty-state"><h2>{title}</h2><Action to={to}>{action}</Action></div>;}
