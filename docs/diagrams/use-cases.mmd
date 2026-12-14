@@ -1,0 +1,41 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Arial, sans-serif","primaryColor":"#f4f7f7","primaryTextColor":"#0a2f46","primaryBorderColor":"#0a2f46","lineColor":"#4e6878","secondaryColor":"#fff3e8","tertiaryColor":"#efe9f8"},"flowchart":{"curve":"linear"}}}%%
+flowchart LR
+    Visitor["Website visitor<br/>(primary actor)"]
+    Analyst["Analyst / user<br/>(primary actor)"]
+    Provider["Gemini service<br/>(optional secondary actor)"]
+    subgraph System["SalesVision system"]
+        direction TB
+        Browse(["Explore platform, guides<br/>and recorded sample results"])
+        Load(["Upload sales data<br/>or choose a sample"])
+        Prepare(["Map columns, choose policies<br/>and audit preparation"])
+        Analyse(["Analyse observed sales<br/>and seasonal patterns"])
+        Compare(["Evaluate and compare models"])
+        Holdout(["Score one chronological holdout<br/>and inspect naive baselines"])
+        Backtest(["Run rolling-origin backtests"])
+        Forecast(["Generate a future sales forecast"])
+        Refit(["Retrain selected evaluated model<br/>on full history"])
+        Explain(["Review a computed<br/>business explanation"])
+        AI(["Generate a Gemini explanation"])
+        Reports(["Export CSV, Excel<br/>or illustrated PDF reports"])
+        History(["Inspect and compare<br/>saved forecast executions"])
+    end
+    Visitor --- Browse
+    Analyst --- Load
+    Analyst --- Prepare
+    Analyst --- Analyse
+    Analyst --- Compare
+    Analyst --- Forecast
+    Analyst --- Explain
+    Analyst --- Reports
+    Analyst --- History
+    Compare -. "include" .-> Holdout
+    Forecast -. "include" .-> Refit
+    Backtest -. "extend: folds enabled" .-> Compare
+    AI -. "extend: provider available" .-> Explain
+    Provider --- AI
+    classDef actor fill:#0a2f46,stroke:#0a2f46,color:#ffffff;
+    classDef usecase fill:#f4f7f7,stroke:#4e6878,color:#0a2f46;
+    classDef optional fill:#efe9f8,stroke:#8067b8,color:#0a2f46;
+    class Visitor,Analyst,Provider actor;
+    class Browse,Load,Prepare,Analyse,Compare,Holdout,Forecast,Refit,Explain,Reports,History usecase;
+    class Backtest,AI optional;

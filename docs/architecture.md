@@ -2,32 +2,72 @@
 
 ## System overview
 
-SalesVision is a local Python application with three entry points: a Streamlit dashboard, a real-data experiment CLI, and an experiment notebook. All three use the same data, analysis, model, evaluation, report, and explanation services.
+SalesVision combines a React/TypeScript/Vite multipage website with a local FastAPI adapter. The existing Streamlit dashboard, real-data experiment CLI, and notebook use the same Python data, analysis, model, evaluation, report, and explanation services. The website keeps active state in a cookie-bound in-memory session and saves optional execution history in SQLite.
 
 ```mermaid
-flowchart LR
-    User[Analyst] --> UI[Streamlit app.py]
-    Files[CSV / Excel sales] --> UI
-    UI --> Cache[Fingerprint-aware UI cache]
-    CLI[Experiment CLI] --> Services[Shared Python services]
-    Notebook[Experiment notebook] --> Services
-    Cache --> Services
-    Services --> Charts[Plotly / Matplotlib charts]
-    Services --> Reports[CSV / Excel / illustrated PDF]
-    Services --> DB[(SQLite execution history)]
-    Services --> Aggregate[Aggregate analytics context]
-    Aggregate --> Gemini[Official Gemini SDK]
-    Gemini --> Narrative[Validated explanation or local fallback]
-    Charts --> UI
-    Narrative --> UI
-    Reports --> Downloads[Downloaded reports]
-    DB --> UI
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Arial, sans-serif","primaryColor":"#f4f7f7","primaryTextColor":"#0a2f46","primaryBorderColor":"#0a2f46","lineColor":"#4e6878","secondaryColor":"#fff3e8","tertiaryColor":"#efe9f8"},"flowchart":{"curve":"linear"}}}%%
+flowchart TB
+    User["Visitor / analyst"]
+    subgraph Presentation["Presentation and entry points"]
+        Web["React + TypeScript + Vite<br/>Public pages and eight workspace routes"]
+        Legacy["Existing Streamlit dashboard<br/>app.py and src/ui"]
+        Experiments["Experiment CLI and notebook"]
+    end
+    User --> Web
+    User --> Legacy
+    Web <-->|"Same-origin HTTP / JSON<br/>Files and downloads"| API
+    subgraph Server["Local application server"]
+        API["FastAPI adapter — src/web/app.py<br/>Serves web/dist and /api endpoints"]
+        Session["HTTP-only cookie-bound session<br/>Active source, preparation and results in memory"]
+        API <--> Session
+    end
+    subgraph Core["Shared Python services"]
+        Data["Data ingestion and preparation<br/>src/data: load, map, validate, clean, aggregate"]
+        Analytics["Observed statistics and robust STL<br/>src/features/time_features.py"]
+        Evaluation["Chronological evaluation and rolling backtests<br/>src/evaluation"]
+        Forecast["Full-history forecasting<br/>src/forecasting/forecast_service.py"]
+        Engines["Genuine model engines<br/>statsmodels ARIMA / SARIMAX; Prophet"]
+        Insights["Aggregate explanations and local fallback<br/>src/ai"]
+        Reports["CSV, Excel and illustrated PDF<br/>src/reports"]
+        Repository["Execution and report-snapshot repository<br/>src/database/db_manager.py"]
+        Data --> Analytics
+        Data --> Evaluation
+        Data --> Forecast
+        Evaluation --> Engines
+        Forecast --> Engines
+        Analytics --> Insights
+        Evaluation --> Insights
+        Forecast --> Insights
+        Analytics --> Reports
+        Evaluation --> Reports
+        Forecast --> Reports
+    end
+    API --> Core
+    Legacy --> Core
+    Experiments --> Core
+    Sources[("Uploaded CSV / Excel<br/>Included samples and archived experiment files")] --> Data
+    Repository <--> SQLite[("SQLite local history<br/>Executions, forecast points and report snapshots")]
+    Insights -. "Optional: aggregate computed evidence" .-> Gemini["Google Gemini API"]
+    Gemini -. Narrative .-> Insights
+    Reports --> Downloads["Downloadable CSV / XLSX / PDF files"]
+    API --> Repository
+    classDef entry fill:#fff3e8,stroke:#c06a2d,color:#0a2f46;
+    classDef service fill:#f4f7f7,stroke:#0a2f46,color:#0a2f46;
+    classDef external fill:#efe9f8,stroke:#8067b8,color:#0a2f46;
+    class User,Web,Legacy,Experiments entry;
+    class API,Session,Data,Analytics,Evaluation,Forecast,Engines,Insights,Reports,Repository service;
+    class Sources,SQLite,Gemini,Downloads external;
+
 ```
+
+The workflow, use cases, and current architecture are collected in [project diagrams](project-diagrams.md), with editable `.mmd` sources in `docs/diagrams/`.
 
 ## Module responsibilities
 
 | Location | Responsibility |
 |---|---|
+| `web/src/` | Public routes, workspace pages, top navigation, charts, and API client |
+| `src/web/app.py` | Same-origin API, temporary sessions, static serving, and shared-service adapter |
 | `app.py` | Settings, session navigation, theme, database initialization, user-facing errors |
 | `config/settings.py` | Environment/secret configuration and writable application directories |
 | `src/data/` | Ingestion, mapping, validation, audited cleaning/filtering, calendar aggregation |

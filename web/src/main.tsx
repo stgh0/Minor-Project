@@ -2,7 +2,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import '@fontsource-variable/inter';
-import '@fontsource-variable/playfair-display';
 import App from './App';
 import './styles.css';
 import './refinements.css';

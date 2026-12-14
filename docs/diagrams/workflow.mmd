@@ -1,0 +1,31 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Arial, sans-serif","primaryColor":"#f4f7f7","primaryTextColor":"#0a2f46","primaryBorderColor":"#0a2f46","lineColor":"#4e6878","secondaryColor":"#fff3e8","tertiaryColor":"#efe9f8"},"flowchart":{"curve":"linear"}}}%%
+flowchart TD
+    Start([Open SalesVision]) --> Load["Upload CSV / Excel<br/>or select an included sample"]
+    Load --> Policies["Inspect source and map columns<br/>Choose cleaning, aggregation and missing-period policies"]
+    Policies --> Prepare["Prepare data and review audit<br/>Preserve observed values and unknown-target mask"]
+    Prepare --> Ready{"Model-input calendar complete?"}
+    Ready -- No --> Policies
+    Ready -- Yes --> Compare["Evaluate ARIMA, SARIMA and Prophet<br/>Shared chronological holdout; score observed targets only"]
+    Prepare -. Optional .-> Analysis["Explore observed sales<br/>and run robust STL seasonality"]
+    Compare -. Optional .-> Backtest["Rolling-origin backtesting<br/>within the training partition"]
+    Compare --> Review["Review error metrics and naive baselines<br/>Select a successful fitted candidate"]
+    Review --> Valid{"A model evaluated successfully?"}
+    Valid -- No --> Adjust["Adjust model settings or prepared data"]
+    Adjust --> Compare
+    Valid -- Yes --> Inputs["Choose horizon and future calendar<br/>Supply known future drivers when required"]
+    Inputs --> Refit["Retrain selected model on full history"]
+    Refit --> Forecast["Generate future predictions<br/>and individual-period uncertainty intervals"]
+    Forecast --> Results["Inspect results and download<br/>CSV, Excel or illustrated PDF"]
+    Forecast -. Save enabled .-> History[("SQLite execution history<br/>Forecast points and report snapshot")]
+    Forecast -. Explanation requested .-> AI{"Gemini configured and available?"}
+    AI -- Yes --> Gemini["Explain aggregate computed evidence<br/>using Gemini"]
+    AI -- No --> Local["Labelled local analytics explanation"]
+    Gemini --> Results
+    Local --> Results
+    History --> Revisit["Inspect or compare saved executions<br/>Download stored reports"]
+    classDef core fill:#f4f7f7,stroke:#0a2f46,color:#0a2f46;
+    classDef choice fill:#fff3e8,stroke:#c06a2d,color:#0a2f46;
+    classDef optional fill:#efe9f8,stroke:#8067b8,color:#0a2f46;
+    class Load,Policies,Prepare,Compare,Review,Inputs,Refit,Forecast,Results,Revisit core;
+    class Ready,Valid,AI choice;
+    class Analysis,Backtest,Gemini,Local,History optional;

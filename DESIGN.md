@@ -23,19 +23,19 @@ colors:
   model-prophet: "#7962b5"
 typography:
   hero-heading:
-    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
-    fontSize: "clamp(48px, 4.7vw, 64px)"
+    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
+    fontSize: "60px"
     fontWeight: 500
     lineHeight: 1.17
     letterSpacing: "-0.035em"
   section-heading:
-    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
+    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
     fontSize: "44px"
     fontWeight: 500
     lineHeight: 1.18
     letterSpacing: "-0.032em"
   card-heading:
-    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
+    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
     fontSize: "22px"
     fontWeight: 500
     lineHeight: 1.35
@@ -56,8 +56,8 @@ typography:
     fontWeight: 500
     lineHeight: 1.4
   workspace-heading:
-    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
-    fontSize: "36px"
+    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
+    fontSize: "30px"
     fontWeight: 550
     lineHeight: 1.25
     letterSpacing: "-0.03em"
@@ -67,8 +67,8 @@ typography:
     fontWeight: 400
     lineHeight: 1.7
   panel-heading:
-    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
-    fontSize: "24px"
+    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
+    fontSize: "18px"
     fontWeight: 550
     lineHeight: 1.35
     letterSpacing: "-0.02em"
@@ -83,13 +83,13 @@ typography:
     fontSize: "12px"
     lineHeight: 1.6
   mobile-hero-heading:
-    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
+    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
     fontSize: "43px"
     fontWeight: 500
     lineHeight: 1.18
     letterSpacing: "-0.035em"
   mobile-section-heading:
-    fontFamily: "'Playfair Display Variable', 'Playfair Display', Georgia, serif"
+    fontFamily: "'Inter Variable', Inter, Arial, sans-serif"
     fontSize: "33px"
     fontWeight: 500
     lineHeight: 1.2
@@ -186,14 +186,14 @@ components:
 
 **Creative North Star: "Evidence in view"**
 
-SalesVision presents measured sales forecasting through spacious, product-led public pages and a denser working interface. The visual authority is the user's pinned Anaplan reference: large navy typography, warm orange and purple atmospheric fields, pill actions, full-width navigation menus, product views, and a navy footer. The user’s subsequent typography request pins Playfair Display for headings and branding, while Inter Variable carries body copy, controls, metrics, tables, and the compact product preview. This is a code-led translation of that reference, with SalesVision's own content and evidence.
+SalesVision presents measured sales forecasting through spacious, product-led public pages and a denser working interface. The visual authority is the user's pinned Anaplan reference: large navy typography, warm orange and purple atmospheric fields, pill actions, full-width navigation menus, product views, and a navy footer. Inter Variable is restored for headings, branding, body copy, controls, metrics, tables, and the compact product preview, following the user’s latest request. This is a code-led translation of that reference, with SalesVision's own content and evidence.
 
-The public site invites exploration through open sections, readable headlines, workflow tabs, and real product charts. The workspace shifts to white, bordered panels on a cool canvas, a floating text-only capsule navbar, compact forms, and tabular numbers. Native SVG and CSS supply the mark and actual charts. Resource covers use typography; decorative feature glyphs, sparkle ornaments, and preview icon strips are absent. Both variable font families are self-hosted. Existing documentation images outside the website scope remain unchanged. The recorded UCI example stays visibly labelled, and numerical claims retain their source and limitations.
+The public site invites exploration through open sections, readable headlines, workflow tabs, and real product charts. The workspace shifts to white, bordered panels on a cool canvas, a floating text-only capsule navbar, compact forms, and tabular numbers. Native SVG and CSS supply the mark and actual charts. Resource covers use typography; decorative feature glyphs, sparkle ornaments, and preview icon strips are absent. Inter Variable is self-hosted. Existing documentation images outside the website scope remain unchanged. The recorded UCI example stays visibly labelled, and numerical claims retain their source and limitations.
 
 **Key Characteristics:**
 
 - Navy structure with orange and purple atmosphere.
-- Playfair Display headings and branding, paired with Inter for dense reading and controls.
+- Inter Variable across headings, branding, dense reading, and controls.
 - Spacious public storytelling; compact, explicit workspace controls.
 - Native product evidence, text navigation, and restrained depth; glyphs are reserved for useful control and status affordances.
 - Useful motion, visible keyboard focus, and reduced-motion support.
@@ -234,7 +234,7 @@ Readiness labels are green (`#e6f3eb` / `#26684d`); attention labels are warm (`
 
 ## Typography
 
-**Display:** `'Playfair Display Variable', 'Playfair Display', Georgia, serif`, loaded from `@fontsource-variable/playfair-display`. Headings and the SalesVision brand use it. **Body / Labels / Data:** `'Inter Variable', Inter, Arial, sans-serif`, loaded from `@fontsource-variable/inter`. Dense controls, metrics, tables, and mini product-preview headings retain Inter. Generic monospace appears only for provenance hashes and diagnostic blocks.
+**Display / Body / Labels:** `'Inter Variable', Inter, Arial, sans-serif`, loaded from `@fontsource-variable/inter`. The same family carries both the broad public hierarchy and compact workspace labels. Generic monospace appears only for provenance hashes and diagnostic blocks.
 
 ### Hierarchy
 
@@ -305,7 +305,7 @@ Keyboard focus uses a 2px `focus` outline: 4px offset on buttons, links, and sum
 
 ### Do:
 
-- **Do** retain navy `#0a2f46`, Playfair Display headings, Inter reading text, warm orange/purple fields, and pill actions as the pinned visual direction.
+- **Do** retain navy `#0a2f46`, Inter Variable, warm orange/purple fields, and pill actions as the pinned visual direction.
 - **Do** use `#4e6878` for secondary text on light surfaces and preserve the 2px visible focus outline.
 - **Do** use the public container and section spacing, then the compact bordered workspace grammar for operational tasks.
 - **Do** distinguish observed data, dashed model forecasts, period uncertainty, and unknown calendar gaps with labels as well as color.
@@ -314,7 +314,7 @@ Keyboard focus uses a 2px `focus` outline: 4px offset on buttons, links, and sum
 
 ### Don't:
 
-- **Don't** replace the pinned navy, Playfair Display, and Inter system with an unrelated palette, display face, or visual-world concept.
+- **Don't** replace the pinned navy and Inter system with an unrelated palette, display face, or visual-world concept.
 - **Don't** give every workspace panel a floating shadow or every public section a boxed-card treatment.
 - **Don't** present archived example values as a newly computed workspace result or a promise of future accuracy.
 - **Don't** invent customer logos, testimonials, pricing, company news, or unsupported product capabilities.
@@ -324,3 +324,5 @@ Keyboard focus uses a 2px `focus` outline: 4px offset on buttons, links, and sum
 ## Navigation and typography update
 
 The 14 December 2026 request replaces the sidebar with the floating capsule used by the user’s personal portfolio and explicitly selects Playfair Display. Reference source: `C:/Users/shiv/Documents/ChatGPT/personal website/github-portfolio/assets/site.css` and `motion.css`. Their rounded container, text-link spacing, outlined active state, and two-column mobile disclosure inform the workspace. The SalesVision home page supplies navy, warm white, orange, and purple. Dense data stays in Inter; decorative sparkle and feature icon strips are removed. `web/src/refinements.css` owns the current typography and shell layout.
+
+Current font selection: Inter Variable. The subsequent request to restore the original font overrides the earlier Playfair Display selection. The floating capsule navbar and icon cleanup remain in place.

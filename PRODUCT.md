@@ -39,4 +39,6 @@ The name is SalesVision. Anaplan supplies the requested visual reference: large 
 
 ## Confirmed navigation and typography
 
-On 14 December 2026 the user requested the personal portfolio’s floating top navbar instead of the workspace sidebar, matching the SalesVision home page theme. Playfair Display is explicitly selected for website headings and branding. Body copy and dense data retain Inter for legibility. Decorative sparkle glyphs and navigation/feature icon strips are removed; navigation uses text labels.
+On 14 December 2026 the user requested the personal portfolio’s floating top navbar instead of the workspace sidebar, matching the SalesVision home page theme. Inter Variable is restored for website headings and branding at the user’s latest request. Body copy and dense data retain Inter for legibility. Decorative sparkle glyphs and navigation/feature icon strips are removed; navigation uses text labels.
+
+The latest font request restores Inter Variable; the floating text navbar and decorative-icon cleanup remain.

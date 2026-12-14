@@ -1,6 +1,6 @@
 # Multipage website
 
-SalesVision now has a React/TypeScript website and a FastAPI adapter around the existing forecasting services. Its visual reference is [Anaplan](https://www.anaplan.com/), as requested: Playfair Display headings, navy typography, orange and purple gradient fields, full-width menus, pill actions, product demonstrations, and motion. SalesVision uses its own wording, branding, and measured evidence.
+SalesVision now has a React/TypeScript website and a FastAPI adapter around the existing forecasting services. Its visual reference is [Anaplan](https://www.anaplan.com/), as requested: Inter typography, orange and purple gradient fields, full-width menus, pill actions, product demonstrations, and motion. SalesVision uses its own wording, branding, and measured evidence.
 
 ## Run the packaged website
 
@@ -61,4 +61,6 @@ The web integration tests exercise independent sessions, upload validation, real
 
 ## Navigation and typography
 
-The workspace uses a floating capsule navbar based on the personal portfolio, with an outlined active text link and a two-column mobile Menu disclosure. Source and dataset context remain visible below it. Playfair Display is self-hosted for headings and branding; Inter carries body copy, controls, and tables. Decorative sparkle symbols and icon strips are removed.
+The workspace uses a floating capsule navbar based on the personal portfolio, with an outlined active text link and a two-column mobile Menu disclosure. Source and dataset context remain visible below it. The original Inter Variable font is restored throughout the website, including headings and branding. Decorative sparkle symbols and icon strips are removed.
+
+The latest font request restores Inter Variable; the floating text navbar and decorative-icon cleanup remain.
