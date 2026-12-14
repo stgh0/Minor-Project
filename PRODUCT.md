@@ -20,7 +20,7 @@ The user requested a multipage website copying the visual design and animations 
 
 ## Capabilities and Constraints
 
-Retain ARIMA, SARIMA, Prophet, explicit missing-period policies, daily/weekly/monthly calendars, real sample data, report exports, and SQLite history. Gemini remains optional and explains aggregate evidence. Its output never generates the numerical forecasts. The archived UCI experiment is evidence, not a claim of future forecast accuracy. Keep the existing Streamlit entry point available.
+Retain ARIMA, SARIMA, Prophet, explicit missing-period policies, daily/weekly/monthly calendars, report exports, and SQLite history. The website accepts user uploads; bundled input loaders, archived example outputs, and their download routes are removed at the user's request. Reports automatically include a sales-direction recommendation after forecasting. Matching stock and unit assumptions enable a replenishment, hold, or sell-through plan. Gemini remains optional and never generates numerical forecasts. Keep the existing Streamlit entry point available.
 
 ## Brand Commitments
 

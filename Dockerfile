@@ -18,10 +18,6 @@ COPY requirements-runtime.txt constraints.txt ./
 RUN pip install --no-cache-dir -r requirements-runtime.txt
 COPY --chown=salesvision:salesvision config/ config/
 COPY --chown=salesvision:salesvision src/ src/
-COPY --chown=salesvision:salesvision data/sample/ data/sample/
-COPY --chown=salesvision:salesvision outputs/experiments/uci_daily/ outputs/experiments/uci_daily/
-COPY --chown=salesvision:salesvision outputs/SalesVision_Faculty_Demonstration_and_User_Guide.pdf outputs/
-COPY --chown=salesvision:salesvision notebooks/Sales_Forecasting_Experiments.ipynb notebooks/
 COPY --chown=salesvision:salesvision serve_website.py ./
 COPY --from=frontend --chown=salesvision:salesvision /build/web/dist/ web/dist/
 RUN chown -R salesvision:salesvision /app

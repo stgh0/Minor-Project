@@ -12,9 +12,9 @@ Scope: home, platform, three solution pages, resource library and guides, about,
 
 **OWN-WORLD:** Deep navy `#0a2f46`, warm off-white, white working panels, orange actions and warm orange/purple atmospheric fields; Inter variable typography, thin stroke icons, pill actions, open sections, and full-width menus.
 
-**STORY:** Understand the platform, explore the real UCI example, choose a use case or guide, then open a functioning workspace to load, prepare, evaluate, forecast, and export.
+**STORY:** Understand the platform, upload sales history, prepare and compare models, forecast, connect stock details, and export a recommendation with its assumptions.
 
-**FIRST VIEWPORT:** Navy announcement strip, light full-width navigation, a large left-aligned navy heading, two pill actions, and an animated right-side product view showing actual UCI evidence over the warm/purple hero field. No customer-logo trust claims.
+**FIRST VIEWPORT:** Navy announcement strip, floating text navigation, a large navy heading, upload and workflow actions, and a product workflow over the warm/purple field. No bundled example results or customer claims.
 
 **FORM:** seed: none (pinned). User: "make website multipage and copy the design of http://anaplan.com/ with animations and everything". Preserve the reference's composition and motion vocabulary with SalesVision content.
 

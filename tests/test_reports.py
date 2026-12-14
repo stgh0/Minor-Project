@@ -50,7 +50,10 @@ def test_excel_export_does_not_execute_uploaded_formulas():
 def test_excel_report_contains_real_forecasts_and_evaluation(report_context):
     content = generate_excel_report(report_context)
     workbook = pd.ExcelFile(io.BytesIO(content))
-    assert {"Forecast", "Model Comparison", "Historical", "Cleaning Audit", "Seasonal Components"}.issubset(workbook.sheet_names)
+    assert {"Forecast", "Model Comparison", "Historical", "Cleaning Audit", "Seasonal Components", "Inventory Plan"}.issubset(workbook.sheet_names)
+    inventory = pd.read_excel(workbook, sheet_name="Inventory Plan").set_index("Item")["Value"]
+    assert inventory["run_id"] == report_context.forecast_metadata["run_id"]
+    assert inventory["title"] == report_context.inventory_plan["title"]
     forecasts = pd.read_excel(workbook, sheet_name="Forecast")
     pd.testing.assert_series_equal(forecasts["prediction"], report_context.forecast["prediction"], check_names=False)
 
@@ -62,6 +65,7 @@ def test_illustrated_pdf_is_parseable_and_uses_actual_outputs(report_context):
     text = "\n".join(page.extract_text() for page in reader.pages)
     assert "SalesVision" in text and "SYNTHETIC TEST DATA" in text
     assert "ARIMA" in text and "SARIMA" in text and "Prophet" in text
+    assert "Inventory recommendation" in text and report_context.inventory_plan["title"] in text
     assert f"{report_context.forecast['prediction'].iloc[0]:,.3f}" in text
     assert any("/XObject" in page["/Resources"] for page in reader.pages)
 
@@ -70,6 +74,7 @@ def test_report_snapshot_round_trip_preserves_unknown_periods(report_context):
     restored = ReportContext.from_payload(report_context.to_payload())
     pd.testing.assert_series_equal(restored.history, report_context.history, check_exact=False, rtol=1e-9)
     pd.testing.assert_frame_equal(restored.forecast, report_context.forecast, check_exact=False, rtol=1e-9)
+    assert restored.inventory_plan == report_context.inventory_plan
 
 
 def test_pdf_wraps_fitted_summary_instead_of_discarding_long_line_evidence(report_context):

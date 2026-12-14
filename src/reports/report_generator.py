@@ -27,6 +27,7 @@ from src.data.schema import ProcessedDataset
 from src.evaluation.model_comparison import EvaluationResult
 from src.features.time_features import SeasonalResult, monthly_comparison, statistical_summary
 from src.forecasting.types import ForecastRun
+from src.reports.inventory import inventory_recommendation
 from src.utils.exceptions import ReportError
 from src.utils.serialization import (
     dataframe_from_payload,
@@ -65,6 +66,7 @@ class ReportContext:
     forecast_metadata: dict = field(default_factory=dict)
     insights_text: str = ""
     insights_source: str = ""
+    inventory_plan: dict | None = None
 
     def to_payload(self) -> dict:
         return json_safe({
@@ -80,6 +82,7 @@ class ReportContext:
             "selected_model": self.selected_model, "forecast": dataframe_payload(self.forecast),
             "forecast_metadata": self.forecast_metadata,
             "insights_text": self.insights_text, "insights_source": self.insights_source,
+            "inventory_plan": self.inventory_plan,
         })
 
     @classmethod
@@ -103,11 +106,14 @@ def build_report_context(
     forecast: ForecastRun | None = None,
     seasonal: SeasonalResult | None = None,
     insights: InsightResult | None = None,
+    inventory_plan: dict | None = None,
 ) -> ReportContext:
     if evaluation is not None and evaluation.dataset_fingerprint != dataset.fingerprint:
         raise ReportError("Evaluation results belong to a different dataset configuration.")
     if forecast is not None and forecast.dataset_fingerprint != dataset.fingerprint:
         raise ReportError("Forecast results belong to a different dataset configuration.")
+    if inventory_plan is not None and (forecast is None or inventory_plan.get("run_id") != forecast.run_id):
+        raise ReportError("The inventory plan belongs to another forecast. Calculate it again for this execution.")
     context = ReportContext(
         generated_at=datetime.now(timezone.utc).isoformat(),
         metadata=json_safe(dataset.metadata), history=dataset.observed_series.copy(),
@@ -146,6 +152,7 @@ def build_report_context(
             "business_constraint": forecast.business_constraint, "warnings": forecast.warnings,
         }
         context.model_summaries[f"{forecast.model} (full history)"] = forecast.model_summary
+        context.inventory_plan = inventory_plan or inventory_recommendation(dataset, forecast)
     if insights is not None:
         current = context_fingerprint(build_analytics_context(dataset, evaluation, forecast, seasonal))
         if insights.context_hash == current:
@@ -228,6 +235,8 @@ def generate_excel_report(context: ReportContext) -> bytes:
             sheets["Forecast"] = context.forecast
             sheets["Forecast Metadata"] = key_value_frame(context.forecast_metadata)
         sheets["Model Parameters"] = key_value_frame(context.model_configurations)
+        if context.inventory_plan:
+            sheets["Inventory Plan"] = key_value_frame(context.inventory_plan)
         sheets["Model Summaries"] = key_value_frame(context.model_summaries)
         if context.insights_text:
             sheets["AI Insights"] = pd.DataFrame({"Source": [context.insights_source], "Explanation": [context.insights_text]})
@@ -362,13 +371,32 @@ def generate_pdf_report(context: ReportContext) -> bytes:
             table(context.forecast[["date", "prediction", "lower", "upper"]], [1.6 * inch, 1.6 * inch, 1.7 * inch, 1.7 * inch])
         else:
             paragraph("A final future forecast has not been generated for this report.")
-        heading("10. Business explanations and Gemini insights")
+        heading("10. Inventory recommendation")
+        if context.inventory_plan:
+            plan = context.inventory_plan
+            paragraph(plan["title"], "Heading2")
+            paragraph(plan["summary"])
+            if plan.get("quantities"):
+                table(key_value_frame(plan["quantities"]), [2.1 * inch, 4.5 * inch])
+            if plan.get("inputs"):
+                paragraph("Stock details supplied by the user")
+                table(key_value_frame(plan["inputs"]), [2.1 * inch, 4.5 * inch])
+            paragraph("Forecast evidence")
+            table(key_value_frame(plan["evidence"]), [2.1 * inch, 4.5 * inch])
+            for label, key in [("Next actions", "steps"), ("Review points", "warnings"), ("Planning assumptions", "assumptions")]:
+                if plan.get(key):
+                    paragraph(label, "Heading2")
+                    for item in plan[key]:
+                        paragraph(item)
+        else:
+            paragraph("Generate a forecast to include an inventory recommendation.")
+        heading("11. Business explanations and Gemini insights")
         if context.insights_text:
             paragraph(f"Explanation source: {context.insights_source}. AI text is not a numerical forecasting model.")
             paragraph(context.insights_text)
         else:
             paragraph("No current Gemini explanation is available. Core historical analytics, evaluation and forecasting remain fully independent of Gemini.")
-        heading("11. Conclusion and limitations")
+        heading("12. Conclusion and limitations")
         paragraph("The tables and charts in this report are generated exclusively from the current application outputs. Predictive performance is limited to the displayed holdout, dataset scope and selected parameters. Uncertainty intervals are model-based and not a guarantee. Changes in price, product mix, promotions and market conditions can invalidate patterns. Revenue forecasts require additional inventory-unit and lead-time data for operational stock decisions.")
         heading("Appendix. Recorded fitted-model summaries")
         for name, summary in context.model_summaries.items():

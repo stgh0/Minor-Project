@@ -10,7 +10,7 @@ import threading
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import numpy as np
 import pandas as pd
@@ -39,6 +39,7 @@ from src.features.time_features import (
 from src.forecasting.common import future_dates
 from src.forecasting.forecast_service import generate_forecast
 from src.forecasting.types import ModelConfig
+from src.reports.inventory import InventoryInputs, inventory_recommendation
 from src.reports.report_generator import (
     build_report_context,
     export_csv,
@@ -72,6 +73,7 @@ class Workspace:
     forecast: Any = None
     seasonal: Any = None
     insights: Any = None
+    inventory: dict | None = None
     future_regressors: Any = None
     future_holidays: Any = None
     lock: Any = field(default_factory=threading.RLock)
@@ -84,6 +86,7 @@ class Workspace:
         if include_dataset:
             self.dataset = None
         self.evaluation = self.forecast = self.seasonal = self.insights = None
+        self.inventory = None
         self.future_regressors = self.future_holidays = None
 
 
@@ -128,6 +131,17 @@ class ForecastBody(BaseModel):
 class InsightBody(BaseModel):
     topic: str = "Executive summary"
     question: str = Field(default="", max_length=1500)
+
+
+class InventoryBody(BaseModel):
+    basis: Literal["revenue", "units"] = "revenue"
+    on_hand: int = Field(ge=0, le=1_000_000_000, strict=True)
+    incoming: int = Field(default=0, ge=0, le=1_000_000_000, strict=True)
+    safety_stock: int = Field(default=0, ge=0, le=1_000_000_000, strict=True)
+    lead_periods: int = Field(default=1, ge=0, le=366, strict=True)
+    review_periods: int = Field(default=1, ge=1, le=366, strict=True)
+    unit_price: float | None = Field(default=None, gt=0, le=1_000_000_000, allow_inf_nan=False)
+    scope_confirmed: bool = False
 
 
 def source_metadata(path: Path | None, loaded: LoadedDataset) -> dict:
@@ -208,6 +222,7 @@ def workspace_payload(workspace: Workspace) -> dict:
             "backtest": {"comparison": records(evaluation.backtest.comparison), "folds": records(evaluation.backtest.folds)} if evaluation.backtest else None,
         }
     payload["forecast"] = forecast_payload(workspace.forecast)
+    payload["inventory"] = (workspace.inventory or inventory_recommendation(dataset, workspace.forecast)) if workspace.forecast is not None else None
     if workspace.seasonal is not None:
         result = workspace.seasonal
         payload["seasonal"] = {
@@ -243,7 +258,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     @application.middleware("http")
     async def session_scope(request: Request, call_next):
         identifier = None
-        if request.url.path.startswith("/api/") and request.url.path not in {"/api/health", "/api/catalog", "/api/demo"} and not request.url.path.startswith("/api/resources/"):
+        if request.url.path.startswith("/api/") and request.url.path != "/api/health":
             with sessions_lock:
                 now = time.monotonic()
                 expired = [key for key, value in sessions.items() if now - value.touched > 3600]
@@ -283,50 +298,14 @@ def create_app(database_path: Path | None = None) -> FastAPI:
             raise HTTPException(409, "Load and prepare a dataset first.")
         return workspace
 
-    def catalog_index():
-        return {path.name: path for path in sorted((ROOT / "data/sample").glob("*.csv"))}
-
     @application.get("/api/health")
     def health():
         return {"status": "ok", "name": "SalesVision", "version": "2.0"}
-
-    @application.get("/api/catalog")
-    def catalog():
-        return [{"filename": path.name, "name": source_metadata(path, load_dataset(path)).get("name", path.stem), "kind": "synthetic" if "synthetic" in path.name else "real"} for path in catalog_index().values()]
-
-    @application.get("/api/demo")
-    def demo():
-        experiment = ROOT / "outputs/experiments/uci_daily"
-        source = pd.read_csv(ROOT / "data/sample/uci_online_retail_daily.csv")
-        dates = detect_columns(source)
-        history = pd.DataFrame({"date": convert_dates(source[dates["date"]]), "sales": source[dates["sales"]]})
-        return JSONResponse(json_safe({
-            "history": records(history),
-            "forecast": records(pd.read_csv(experiment / "sarima_future_forecast.csv")),
-            "comparison": records(pd.read_csv(experiment / "model_comparison.csv")),
-            "baselines": records(pd.read_csv(experiment / "baseline_comparison.csv")),
-            "statistics": json.loads((experiment / "statistics.json").read_text(encoding="utf-8")),
-            "currency": "GBP", "source": "UCI Online Retail", "observed": 305, "periods": 374,
-            "forecast_total": 1693961.8611154016, "selected_model": "SARIMA",
-            "source_url": "https://archive.ics.uci.edu/dataset/352/online+retail",
-        }))
 
     @application.get("/api/state")
     def state(request: Request):
         with request.state.workspace.lock:
             return JSONResponse(workspace_payload(request.state.workspace))
-
-    @application.post("/api/sample")
-    def sample(request: Request, body: dict):
-        path = catalog_index().get(body.get("filename", "uci_online_retail_daily.csv"))
-        if path is None:
-            raise HTTPException(404, "Choose one of the available sample datasets.")
-        with request.state.workspace.lock:
-            workspace = request.state.workspace
-            workspace.loaded = load_dataset(path, max_size_mb=settings.max_upload_mb)
-            workspace.metadata = source_metadata(path, workspace.loaded)
-            workspace.clear_analysis()
-            return JSONResponse(workspace_payload(workspace))
 
     @application.post("/api/upload")
     def upload(request: Request, file: Annotated[UploadFile, File()]):
@@ -343,7 +322,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         with request.state.workspace.lock:
             workspace = request.state.workspace
             if workspace.loaded is None:
-                raise HTTPException(409, "Choose a sample or upload your historical sales first.")
+                raise HTTPException(409, "Upload your historical sales first.")
             metadata = dict(workspace.metadata)
             if body.currency is not None:
                 if body.currency not in {"", "GBP", "USD", "EUR", "INR"}:
@@ -382,6 +361,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
                 result = evaluate_models(workspace.dataset, configs, body.test_size, body.metric, body.backtest_folds, body.backtest_horizon, body.known_regressors)
                 workspace.evaluation = result
                 workspace.forecast = workspace.insights = None
+                workspace.inventory = None
                 return JSONResponse(workspace_payload(workspace))
         finally:
             MODEL_CAPACITY.release()
@@ -419,8 +399,9 @@ def create_app(database_path: Path | None = None) -> FastAPI:
                                         workspace.future_holidays, "nonnegative" if body.nonnegative else "none")
                 workspace.forecast = run
                 workspace.insights = None
+                workspace.inventory = None
                 if body.save_history:
-                    database.save_forecast(run, build_report_context(workspace.dataset, evaluation, run, workspace.seasonal))
+                    database.save_forecast(run, build_report_context(workspace.dataset, evaluation, run, workspace.seasonal, inventory_plan=workspace.inventory))
                     database.assign_forecast_owner(run.run_id, workspace.owner_hash)
                 return JSONResponse(workspace_payload(workspace))
         finally:
@@ -430,6 +411,17 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     def future_calendar(request: Request, horizon: int = 30):
         workspace = require_dataset(request)
         return [value.isoformat() for value in future_dates(workspace.dataset.series, horizon)]
+
+    @application.post("/api/inventory-plan")
+    def inventory_plan(request: Request, body: InventoryBody):
+        workspace = require_dataset(request)
+        with workspace.lock:
+            if workspace.forecast is None:
+                raise HTTPException(409, "Generate a forecast before planning inventory.")
+            workspace.inventory = inventory_recommendation(workspace.dataset, workspace.forecast, InventoryInputs(**body.model_dump()))
+            if database.forecast_belongs_to(workspace.forecast.run_id, workspace.owner_hash):
+                database.save_forecast(workspace.forecast, build_report_context(workspace.dataset, workspace.evaluation, workspace.forecast, workspace.seasonal, workspace.insights, inventory_plan=workspace.inventory))
+            return JSONResponse(workspace_payload(workspace))
 
     @application.post("/api/seasonality")
     def seasonality(request: Request, body: dict):
@@ -452,7 +444,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
                 workspace.insights = generate_insights(context, body.topic, body.question, client)
             if workspace.forecast is not None:
                 if database.forecast_belongs_to(workspace.forecast.run_id, workspace.owner_hash):
-                    database.save_forecast(workspace.forecast, build_report_context(workspace.dataset, workspace.evaluation, workspace.forecast, workspace.seasonal, workspace.insights))
+                    database.save_forecast(workspace.forecast, build_report_context(workspace.dataset, workspace.evaluation, workspace.forecast, workspace.seasonal, workspace.insights, inventory_plan=workspace.inventory))
             return JSONResponse(workspace_payload(workspace))
 
     @application.get("/api/download/{kind}")
@@ -467,7 +459,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
                     raise HTTPException(409, "Generate a forecast before downloading it.")
                 content, mime, extension = export_csv(workspace.forecast.predictions), "text/csv", "csv"
             elif kind in {"excel", "pdf"}:
-                context = build_report_context(workspace.dataset, workspace.evaluation, workspace.forecast, workspace.seasonal, workspace.insights)
+                context = build_report_context(workspace.dataset, workspace.evaluation, workspace.forecast, workspace.seasonal, workspace.insights, inventory_plan=workspace.inventory)
                 content = generate_excel_report(context) if kind == "excel" else generate_pdf_report(context)
                 mime, extension = ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx") if kind == "excel" else ("application/pdf", "pdf")
             else:
@@ -506,19 +498,6 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         for run_id in identifiers:
             require_history_owner(request, run_id)
         return JSONResponse(records(database.compare_forecasts(identifiers)))
-
-    @application.get("/api/resources/{name}")
-    def resource(name: str):
-        resources = {
-            "sample.csv": ROOT / "data/sample/uci_online_retail_daily.csv",
-            "report.pdf": ROOT / "outputs/experiments/uci_daily/salesvision_report.pdf",
-            "guide.pdf": ROOT / "outputs/SalesVision_Faculty_Demonstration_and_User_Guide.pdf",
-            "notebook.ipynb": ROOT / "notebooks/Sales_Forecasting_Experiments.ipynb",
-        }
-        path = resources.get(name)
-        if path is None or not path.is_file():
-            raise HTTPException(404, "This resource is unavailable.")
-        return FileResponse(path, filename=path.name)
 
     distribution = ROOT / "web/dist"
     if (distribution / "assets").is_dir():

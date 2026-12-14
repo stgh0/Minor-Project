@@ -5,5 +5,6 @@ import '@fontsource-variable/inter';
 import App from './App';
 import './styles.css';
 import './refinements.css';
+import './inventory.css';
 
 createRoot(document.getElementById('root')!).render(<StrictMode><BrowserRouter><App/></BrowserRouter></StrictMode>);

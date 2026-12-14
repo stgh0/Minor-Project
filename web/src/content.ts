@@ -1,10 +1,10 @@
 export const resources=[
-  {slug:'getting-started',title:'Your first forecast, from start to finish',category:'Guides',description:'Load the included retail data, choose your policies, compare models, and export a forecast.',time:'6 min read'},
+  {slug:'getting-started',title:'Your first forecast, from start to finish',category:'Guides',description:'Upload your sales history, choose your policies, compare models, and export a forecast.',time:'6 min read'},
   {slug:'methodology',title:'Understand what goes into every forecast',category:'Research',description:'Chronological holdouts, missing observations, uncertainty intervals, and the metrics that matter.',time:'8 min read'},
-  {slug:'real-data-results',title:'What the real retail experiment tells us',category:'Research',description:'Three models, one shared holdout, and an honest comparison with simple baselines.',time:'5 min read'},
+  {slug:'inventory-guide',title:'Turn a forecast into your next stock decision',category:'Guides',description:'Know when to replenish, hold steady, or sell through excess stock, with your assumptions in view.',time:'5 min read'},
   {slug:'data-guide',title:'Bring your sales data into focus',category:'Guides',description:'Supported files, column mapping, returns, duplicates, aggregation, and missing-period policies.',time:'5 min read'},
   {slug:'model-guide',title:'Choose the model that fits the question',category:'Guides',description:'A practical introduction to ARIMA, SARIMA, and Prophet, with their strengths and limitations.',time:'7 min read'},
-  {slug:'downloads',title:'Explore the project behind the platform',category:'Downloads',description:'The real sample, executed notebook, illustrated results, and faculty demonstration guide.',time:'4 resources'},
+  {slug:'reporting-guide',title:'Keep the forecast and the decision together',category:'Guides',description:'Download your results, inventory recommendation, and assumptions as PDF and Excel reports.',time:'4 min read'},
 ];
 export const solutions={
   forecasting:{title:'Make your next sales plan a better-informed one.',description:'Turn a chronological sales history into a measured forecast, with transparent assumptions and room for uncertainty.',heading:'From what happened to what could happen next.',body:'SalesVision connects preparation, evaluation, and full-history retraining. Compare approaches before choosing a model, then keep its raw predictions and uncertainty intervals together.',mode:'forecast' as const,points:['Daily, anchored weekly, and monthly horizons','Explicit handling of returns and unknown dates','CSV, Excel, and illustrated PDF reports']},
