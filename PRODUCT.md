@@ -37,6 +37,8 @@ The name is SalesVision. Anaplan supplies the requested visual reference: large 
 - Navigation, motion, and responsive behavior support the working product.
 - Use real routes, useful interactions, and accessible controls.
 
+The Data page uses an upload-to-setup flow with four basic choices: date, sales, currency, and grouping. Preview, cleaning, date parsing, holidays, external inputs, and processing details use disclosure. Unknown dates require an explicit choice before a model-ready result; settings persist on edit.
+
 ## Confirmed navigation and typography
 
 On 14 December 2026 the user requested the personal portfolio’s floating top navbar instead of the workspace sidebar, matching the SalesVision home page theme. Inter Variable is restored for website headings and branding at the user’s latest request. Body copy and dense data retain Inter for legibility. Decorative sparkle glyphs and navigation/feature icon strips are removed; navigation uses text labels.

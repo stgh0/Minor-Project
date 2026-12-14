@@ -8,8 +8,8 @@ Use Python 3.12. Install `requirements-web.txt`, then run `npm --prefix web ci`,
 
 ## Upload-to-report workflow
 
-1. Open Data and upload your CSV, XLSX, or XLS file. Choose date and sales columns, currency, calendar, and explicit cleaning policies.
-2. Review the preparation audit, historical analysis, and model readiness.
+1. Open Data and upload your CSV, XLSX, or XLS file. Confirm the date and sales columns, currency, and grouping, then select **Prepare data**. Less common choices are in **More options**.
+2. Continue from **Your data is ready** to model comparison. If dates are missing, choose how to handle them. File previews and processing details are optional disclosures, and **Edit settings** restores the saved choices.
 3. Compare ARIMA, SARIMA, and Prophet on a common chronological holdout, including simple baselines.
 4. Forecast future periods with an evaluated model.
 5. Open Reports. A sales-direction recommendation is available immediately. Add stock details to calculate quantities for the same product or common unit.
