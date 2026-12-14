@@ -28,6 +28,16 @@ def test_http_workflow_uses_real_services_and_session_isolation(tmp_path, monkey
         assert forecast.status_code == 200, forecast.text
         assert len(forecast.json()["forecast"]["predictions"]) == 7
         assert len(client.get("/api/history").json()) == 1
+        run_id = client.get("/api/history").json()[0]["Run ID"]
+        assert another.get("/api/history").json() == []
+        assert another.get(f"/api/history/{run_id}").status_code == 404
+        assert another.get(f"/api/history/{run_id}/download/pdf").status_code == 404
+        assert another.post("/api/history-compare", json={"run_ids": [run_id, "other"]}).status_code == 404
+        assert client.get(f"/api/history/{run_id}/download/csv").status_code == 200
+        with TestClient(create_app(tmp_path / "web.sqlite3")) as restarted:
+            restarted.cookies.set("salesvision_session", client.cookies.get("salesvision_session"))
+            assert len(restarted.get("/api/history").json()) == 1
+            assert restarted.get("/api/state").json()["source"] is None
         assert client.get("/api/download/forecast").headers["content-type"].startswith("text/csv")
         assert client.get("/api/download/excel").content.startswith(b"PK")
         assert client.get("/api/download/pdf").content.startswith(b"%PDF")
@@ -48,3 +58,15 @@ def test_http_upload_validation_and_real_public_evidence(tmp_path):
         assert demo["statistics"]["total"] == 9747747.934
         assert client.get("/api/resources/sample.csv").status_code == 200
         assert client.get("/api/not-a-route").status_code == 404
+
+
+def test_hosted_cookie_and_allowed_hostname(tmp_path, monkeypatch):
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "salesvision-test.onrender.com")
+    monkeypatch.setenv("SALESVISION_COOKIE_SECURE", "1")
+    with TestClient(create_app(tmp_path / "web.sqlite3"), base_url="https://salesvision-test.onrender.com") as client:
+        response = client.get("/api/state")
+        assert response.status_code == 200
+        cookie = response.headers["set-cookie"]
+        assert "Secure" in cookie and "HttpOnly" in cookie and "SameSite=strict" in cookie
+        assert "Max-Age=2592000" in cookie
+        assert client.get("/api/health", headers={"host": "untrusted.example"}).status_code == 400

@@ -1,8 +1,10 @@
 """Serve the multipage website and the real forecasting workspace on one origin."""
 
+import hashlib
 import json
 import logging
 import os
+import re
 import secrets
 import threading
 import time
@@ -48,7 +50,7 @@ from src.utils.serialization import json_safe
 
 ROOT = Path(__file__).resolve().parents[2]
 LOGGER = logging.getLogger("salesvision.web")
-MODEL_CAPACITY = threading.BoundedSemaphore(2)
+MODEL_CAPACITY = threading.BoundedSemaphore(max(1, int(os.getenv("SALESVISION_MODEL_CONCURRENCY", "2"))))
 
 
 def records(frame: pd.DataFrame) -> list[dict]:
@@ -73,6 +75,10 @@ class Workspace:
     future_regressors: Any = None
     future_holidays: Any = None
     lock: Any = field(default_factory=threading.RLock)
+
+    @property
+    def owner_hash(self) -> str:
+        return hashlib.sha256(self.identifier.encode()).hexdigest()
 
     def clear_analysis(self, include_dataset: bool = True) -> None:
         if include_dataset:
@@ -224,7 +230,11 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     application = FastAPI(title="SalesVision", version="2.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
     application.add_middleware(GZipMiddleware, minimum_size=1000)
     hosts = os.getenv("SALESVISION_ALLOWED_HOSTS", "127.0.0.1,localhost,testserver").split(",")
+    if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+        hosts.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
     application.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
+    secure_cookie = os.getenv("SALESVISION_COOKIE_SECURE", "0") == "1"
+    max_sessions = max(1, int(os.getenv("SALESVISION_MAX_SESSIONS", "16")))
     sessions: dict[str, Workspace] = {}
     sessions_lock = threading.Lock()
     database = DatabaseManager(database_path or settings.database_path)
@@ -239,12 +249,13 @@ def create_app(database_path: Path | None = None) -> FastAPI:
                 expired = [key for key, value in sessions.items() if now - value.touched > 3600]
                 for key in expired:
                     del sessions[key]
-                identifier = request.cookies.get("salesvision_session")
+                identifier = request.cookies.get("salesvision_session", "")
+                if re.fullmatch(r"[A-Za-z0-9_-]{43}", identifier) is None:
+                    identifier = secrets.token_urlsafe(32)
                 if identifier not in sessions:
-                    if len(sessions) >= 16:
+                    if len(sessions) >= max_sessions:
                         oldest = min(sessions, key=lambda key: sessions[key].touched)
                         del sessions[oldest]
-                    identifier = secrets.token_urlsafe(32)
                     sessions[identifier] = Workspace(identifier)
                 request.state.workspace = sessions[identifier]
                 request.state.workspace.touched = now
@@ -254,7 +265,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         if identifier:
-            response.set_cookie("salesvision_session", identifier, httponly=True, samesite="strict", max_age=3600)
+            response.set_cookie("salesvision_session", identifier, httponly=True, secure=secure_cookie, samesite="strict", max_age=30 * 86400)
         return response
 
     @application.exception_handler(SalesVisionError)
@@ -353,7 +364,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     def evaluate(request: Request, body: EvaluateBody):
         workspace = require_dataset(request)
         if not MODEL_CAPACITY.acquire(blocking=False):
-            raise HTTPException(503, "Two model tasks are already running. Try again after one completes.")
+            raise HTTPException(503, "Model capacity is busy. Try again shortly.")
         try:
             with workspace.lock:
                 configs = []
@@ -399,7 +410,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         if workspace.evaluation is None or body.model not in workspace.evaluation.predictions:
             raise HTTPException(409, "Evaluate this model successfully before generating its final forecast.")
         if not MODEL_CAPACITY.acquire(blocking=False):
-            raise HTTPException(503, "Two model tasks are already running. Try again shortly.")
+            raise HTTPException(503, "Model capacity is busy. Try again shortly.")
         try:
             with workspace.lock:
                 evaluation = workspace.evaluation
@@ -410,6 +421,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
                 workspace.insights = None
                 if body.save_history:
                     database.save_forecast(run, build_report_context(workspace.dataset, evaluation, run, workspace.seasonal))
+                    database.assign_forecast_owner(run.run_id, workspace.owner_hash)
                 return JSONResponse(workspace_payload(workspace))
         finally:
             MODEL_CAPACITY.release()
@@ -439,8 +451,7 @@ def create_app(database_path: Path | None = None) -> FastAPI:
             with GeminiClient(api_key=settings.gemini_api_key, model=settings.gemini_model) as client:
                 workspace.insights = generate_insights(context, body.topic, body.question, client)
             if workspace.forecast is not None:
-                existing_ids = set(database.list_forecasts()["Run ID"])
-                if workspace.forecast.run_id in existing_ids:
+                if database.forecast_belongs_to(workspace.forecast.run_id, workspace.owner_hash):
                     database.save_forecast(workspace.forecast, build_report_context(workspace.dataset, workspace.evaluation, workspace.forecast, workspace.seasonal, workspace.insights))
             return JSONResponse(workspace_payload(workspace))
 
@@ -464,15 +475,21 @@ def create_app(database_path: Path | None = None) -> FastAPI:
             return Response(content, media_type=mime, headers={"Content-Disposition": f'attachment; filename="salesvision_{kind}.{extension}"'})
 
     @application.get("/api/history")
-    def history():
-        return JSONResponse(records(database.list_forecasts()))
+    def history(request: Request):
+        return JSONResponse(records(database.list_forecasts(owner_hash=request.state.workspace.owner_hash)))
+
+    def require_history_owner(request: Request, run_id: str):
+        if not database.forecast_belongs_to(run_id, request.state.workspace.owner_hash):
+            raise HTTPException(404, "This saved execution is unavailable in this browser workspace.")
 
     @application.get("/api/history/{run_id}")
-    def history_item(run_id: str):
+    def history_item(request: Request, run_id: str):
+        require_history_owner(request, run_id)
         return JSONResponse(forecast_payload(database.get_forecast(run_id)))
 
     @application.get("/api/history/{run_id}/download/{kind}")
-    def history_download(run_id: str, kind: str):
+    def history_download(request: Request, run_id: str, kind: str):
+        require_history_owner(request, run_id)
         if kind == "csv":
             content, mime = export_csv(database.get_forecast(run_id).predictions), "text/csv"
         elif kind == "pdf":
@@ -482,10 +499,12 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         return Response(content, media_type=mime, headers={"Content-Disposition": f'attachment; filename="salesvision_saved.{kind}"'})
 
     @application.post("/api/history-compare")
-    def compare_history(body: dict):
+    def compare_history(request: Request, body: dict):
         identifiers = body.get("run_ids", [])
-        if not isinstance(identifiers, list) or len(identifiers) > 4:
+        if not isinstance(identifiers, list) or not 2 <= len(identifiers) <= 4 or not all(isinstance(value, str) for value in identifiers):
             raise HTTPException(422, "Choose two to four history entries.")
+        for run_id in identifiers:
+            require_history_owner(request, run_id)
         return JSONResponse(records(database.compare_forecasts(identifiers)))
 
     @application.get("/api/resources/{name}")

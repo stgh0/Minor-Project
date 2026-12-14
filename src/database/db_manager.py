@@ -84,6 +84,11 @@ class DatabaseManager:
                 );
                 CREATE INDEX IF NOT EXISTS idx_forecast_created ON forecasts(created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_forecast_dataset ON forecasts(dataset_fingerprint);
+                CREATE TABLE IF NOT EXISTS web_forecast_owners (
+                    run_id TEXT PRIMARY KEY REFERENCES forecasts(run_id) ON DELETE CASCADE,
+                    owner_hash TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_web_forecast_owner ON web_forecast_owners(owner_hash);
             """)
 
     @contextmanager
@@ -125,14 +130,31 @@ class DatabaseManager:
                 )
         return run.run_id
 
-    def list_forecasts(self, dataset_fingerprint: str | None = None, limit: int = 200) -> pd.DataFrame:
+    def assign_forecast_owner(self, run_id: str, owner_hash: str) -> None:
+        with self._connect() as connection:
+            connection.execute("INSERT OR IGNORE INTO web_forecast_owners VALUES (?, ?)", (run_id, owner_hash))
+            row = connection.execute("SELECT owner_hash FROM web_forecast_owners WHERE run_id=?", (run_id,)).fetchone()
+            if row["owner_hash"] != owner_hash:
+                raise DataValidationError("This execution belongs to another browser workspace.")
+
+    def forecast_belongs_to(self, run_id: str, owner_hash: str) -> bool:
+        with self._connect() as connection:
+            return connection.execute("SELECT 1 FROM web_forecast_owners WHERE run_id=? AND owner_hash=?", (run_id, owner_hash)).fetchone() is not None
+
+    def list_forecasts(self, dataset_fingerprint: str | None = None, limit: int = 200, owner_hash: str | None = None) -> pd.DataFrame:
         if type(limit) is not int or not 1 <= limit <= 1000:
             raise DataValidationError("History listing limit must be between 1 and 1000.")
         query = "SELECT * FROM forecasts"
         parameters = []
+        conditions = []
         if dataset_fingerprint:
-            query += " WHERE dataset_fingerprint=?"
+            conditions.append("dataset_fingerprint=?")
             parameters.append(dataset_fingerprint)
+        if owner_hash is not None:
+            conditions.append("run_id IN (SELECT run_id FROM web_forecast_owners WHERE owner_hash=?)")
+            parameters.append(owner_hash)
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
         query += " ORDER BY created_at DESC LIMIT ?"
         parameters.append(limit)
         with self._connect() as connection:
