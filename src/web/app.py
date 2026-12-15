@@ -29,6 +29,7 @@ from src.data.pipeline import process_dataset
 from src.data.schema import AggregationOptions, CleaningOptions, ColumnMapping
 from src.data.validator import convert_dates, detect_columns, validate_dataset
 from src.database.db_manager import DatabaseManager
+from src.evaluation.forecast_guidance import detailed_statistics, forecast_guidance, forecast_reliability
 from src.evaluation.metrics import calculate_metrics
 from src.evaluation.model_comparison import evaluate_models
 from src.features.time_features import (
@@ -128,6 +129,12 @@ class ForecastBody(BaseModel):
     save_history: bool = True
 
 
+class GuidedForecastBody(BaseModel):
+    model: Literal["auto", "ARIMA", "SARIMA", "Prophet"] = "auto"
+    horizon: int = Field(default=30, ge=1, le=366)
+    interval_width: Literal[0.8, 0.9, 0.95] = 0.95
+
+
 class InsightBody(BaseModel):
     topic: str = "Executive summary"
     question: str = Field(default="", max_length=1500)
@@ -192,6 +199,10 @@ def workspace_payload(workspace: Workspace) -> dict:
         payload["source"] = {
             "filename": loaded.filename, "rows": len(loaded.frame), "columns": list(loaded.frame.columns),
             "size_bytes": loaded.size_bytes, "sha256": loaded.sha256, "mapping": mapping,
+            "filter_options": {column: json_safe(loaded.frame[column].dropna().unique().tolist()) for column in loaded.frame.columns
+                if any(token in column.lower() for token in ("product", "category", "store", "region", "sku", "branch"))
+                and column not in {mapping.get("date"), mapping.get("sales"), mapping.get("quantity"), mapping.get("unit_price")}
+                and 1 < loaded.frame[column].nunique() <= 100},
             "preview": records(loaded.frame.head(40)), "metadata": workspace.metadata, "quality": quality,
         }
     dataset = workspace.dataset
@@ -208,6 +219,7 @@ def workspace_payload(workspace: Workspace) -> dict:
             "operations": dataset.operations, "quality": asdict(dataset.quality),
             "rejected": records(dataset.rejected_records.head(100)), "outliers": records(dataset.outliers),
             "regressors": list(dataset.regressors.columns), "dimensions": dimensions,
+            "guidance": forecast_guidance(dataset), "details": detailed_statistics(dataset),
         }
     evaluation = workspace.evaluation
     if evaluation is not None:
@@ -222,6 +234,7 @@ def workspace_payload(workspace: Workspace) -> dict:
             "backtest": {"comparison": records(evaluation.backtest.comparison), "folds": records(evaluation.backtest.folds)} if evaluation.backtest else None,
         }
     payload["forecast"] = forecast_payload(workspace.forecast)
+    payload["reliability"] = forecast_reliability(dataset, evaluation, workspace.forecast) if dataset is not None else None
     payload["inventory"] = (workspace.inventory or inventory_recommendation(dataset, workspace.forecast)) if workspace.forecast is not None else None
     if workspace.seasonal is not None:
         result = workspace.seasonal
@@ -362,6 +375,34 @@ def create_app(database_path: Path | None = None) -> FastAPI:
                 workspace.evaluation = result
                 workspace.forecast = workspace.insights = None
                 workspace.inventory = None
+                return JSONResponse(workspace_payload(workspace))
+        finally:
+            MODEL_CAPACITY.release()
+
+    @application.post("/api/guided-forecast")
+    def guided_forecast(request: Request, body: GuidedForecastBody):
+        workspace = require_dataset(request)
+        if not MODEL_CAPACITY.acquire(blocking=False):
+            raise HTTPException(503, "Model capacity is busy. Try again shortly.")
+        try:
+            with workspace.lock:
+                guidance = forecast_guidance(workspace.dataset)
+                if not guidance["can_forecast"]:
+                    raise HTTPException(422, "Prepare at least 16 periods, resolve missing dates, and keep at least two observed values in the recent test window.")
+                names = guidance["available_models"] if body.model == "auto" else [body.model]
+                if any(name not in guidance["available_models"] for name in names):
+                    raise HTTPException(422, "This model needs more history. Choose another model or upload more data.")
+                configs = [ModelConfig(name, interval_width=body.interval_width,
+                    seasonal_order=(0, 1, 1, guidance["seasonal_period"])) for name in names]
+                evaluation = evaluate_models(workspace.dataset, configs, guidance["test_size"], "MAE")
+                if evaluation.best_model is None:
+                    raise HTTPException(422, "No model fitted successfully. Open advanced model settings or review your data.")
+                model = evaluation.best_model
+                run = generate_forecast(workspace.dataset, evaluation.configurations[model], body.horizon, evaluation.metrics_for(model))
+                workspace.evaluation, workspace.forecast = evaluation, run
+                workspace.insights = workspace.inventory = None
+                database.save_forecast(run, build_report_context(workspace.dataset, evaluation, run, workspace.seasonal))
+                database.assign_forecast_owner(run.run_id, workspace.owner_hash)
                 return JSONResponse(workspace_payload(workspace))
         finally:
             MODEL_CAPACITY.release()

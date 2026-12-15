@@ -7,5 +7,6 @@ import './styles.css';
 import './refinements.css';
 import './inventory.css';
 import './data-page.css';
+import './guided-forecast.css';
 
 createRoot(document.getElementById('root')!).render(<StrictMode><BrowserRouter><App/></BrowserRouter></StrictMode>);

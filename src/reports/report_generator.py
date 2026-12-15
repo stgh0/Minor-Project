@@ -25,6 +25,7 @@ from reportlab.platypus import (
 from src.ai.insight_generator import InsightResult, build_analytics_context, context_fingerprint
 from src.data.schema import ProcessedDataset
 from src.evaluation.model_comparison import EvaluationResult
+from src.evaluation.forecast_guidance import detailed_statistics, forecast_reliability
 from src.features.time_features import SeasonalResult, monthly_comparison, statistical_summary
 from src.forecasting.types import ForecastRun
 from src.reports.inventory import inventory_recommendation
@@ -67,6 +68,8 @@ class ReportContext:
     insights_text: str = ""
     insights_source: str = ""
     inventory_plan: dict | None = None
+    forecast_evidence: dict | None = None
+    detailed_statistics: dict = field(default_factory=dict)
 
     def to_payload(self) -> dict:
         return json_safe({
@@ -82,7 +85,8 @@ class ReportContext:
             "selected_model": self.selected_model, "forecast": dataframe_payload(self.forecast),
             "forecast_metadata": self.forecast_metadata,
             "insights_text": self.insights_text, "insights_source": self.insights_source,
-            "inventory_plan": self.inventory_plan,
+            "inventory_plan": self.inventory_plan, "forecast_evidence": self.forecast_evidence,
+            "detailed_statistics": self.detailed_statistics,
         })
 
     @classmethod
@@ -120,6 +124,8 @@ def build_report_context(
         quality=asdict(dataset.quality), operations=list(dataset.operations),
         rejected_rows=len(dataset.rejected_records), statistics=statistical_summary(dataset.observed_series),
     )
+    context.detailed_statistics = detailed_statistics(dataset)
+    context.forecast_evidence = forecast_reliability(dataset, evaluation, forecast)
     if seasonal is not None:
         if not seasonal.components.index.equals(dataset.series.index):
             raise ReportError("Seasonal results do not match the current dataset calendar.")
@@ -223,6 +229,10 @@ def generate_excel_report(context: ReportContext) -> bytes:
             "Data Quality": key_value_frame(context.quality),
             "Cleaning Audit": pd.DataFrame(context.operations),
             "Statistics": key_value_frame(report_statistics(context)),
+            "ForecastEvidence": key_value_frame(context.forecast_evidence or {}),
+            "DetailedStatistics": key_value_frame({k: v for k, v in context.detailed_statistics.items() if k not in {"monthly", "weekday"}}),
+            "MonthlyDetail": pd.DataFrame(context.detailed_statistics.get("monthly", [])),
+            "WeekdayDetail": pd.DataFrame(context.detailed_statistics.get("weekday", [])),
             "Monthly Comparison": report_monthly_comparison(context),
         }
         if not context.seasonal_components.empty:
@@ -396,6 +406,12 @@ def generate_pdf_report(context: ReportContext) -> bytes:
             paragraph(context.insights_text)
         else:
             paragraph("No current Gemini explanation is available. Core historical analytics, evaluation and forecasting remain fully independent of Gemini.")
+        if context.forecast_evidence:
+            heading("Forecast reliability")
+            paragraph(context.forecast_evidence["meaning"])
+            table(key_value_frame({k: v for k, v in context.forecast_evidence.items() if k not in {"meaning", "warnings"}}))
+            for warning in context.forecast_evidence.get("warnings", []):
+                paragraph(warning)
         heading("12. Conclusion and limitations")
         paragraph("The tables and charts in this report are generated exclusively from the current application outputs. Predictive performance is limited to the displayed holdout, dataset scope and selected parameters. Uncertainty intervals are model-based and not a guarantee. Changes in price, product mix, promotions and market conditions can invalidate patterns. Revenue forecasts require additional inventory-unit and lead-time data for operational stock decisions.")
         heading("Appendix. Recorded fitted-model summaries")

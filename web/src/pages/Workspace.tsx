@@ -10,18 +10,15 @@ import type { Forecast, Row } from '../types';
 import { InventoryReport } from '../components/InventoryReport';
 
 const navigation=[
-  {to:'/workspace',name:'Overview',label:'Overview'},
-  {to:'/workspace/data',name:'Data',label:'Data'},
-  {to:'/workspace/analysis',name:'Analysis',label:'Analysis'},
-  {to:'/workspace/models',name:'Model comparison',label:'Models'},
-  {to:'/workspace/forecast',name:'Sales forecast',label:'Forecast'},
-  {to:'/workspace/insights',name:'AI insights',label:'Insights'},
+  {to:'/workspace',name:'Upload',label:'New forecast'},
+  {to:'/workspace/results',name:'Results',label:'Results'},
   {to:'/workspace/reports',name:'Reports',label:'Reports'},
-  {to:'/workspace/history',name:'Forecast history',label:'History'},
+  {to:'/workspace/history',name:'History',label:'History'},
 ];
+const steps=[{to:'/workspace',name:'Upload file'},{to:'/workspace/data',name:'Choose data'},{to:'/workspace/forecast',name:'Forecast'},{to:'/workspace/results',name:'Results'}];
 export function WorkspaceLayout(){return <WorkspaceProvider><WorkspaceShell/></WorkspaceProvider>;}
 function WorkspaceShell(){
-  const {loading,pending,error,notice,dismiss,refresh}=useWorkspace();
+  const {state,loading,pending,error,notice,dismiss,refresh}=useWorkspace();
   const [menu,setMenu]=useState(false);
   const menuButton=useRef<HTMLButtonElement>(null);
   const location=useLocation();
@@ -29,7 +26,9 @@ function WorkspaceShell(){
   useEffect(()=>{setMenu(false);window.scrollTo({top:0,behavior:'instant'});},[location.pathname]);
   useEffect(()=>{setElapsed(0);if(!pending)return;const timer=setInterval(()=>setElapsed(value=>value+1),1000);return()=>clearInterval(timer);},[pending]);
   useEffect(()=>{if(!menu)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){setMenu(false);menuButton.current?.focus();}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[menu]);
-  const current=navigation.find(item=>item.to===location.pathname)?.name||'Workspace';
+  const current=[...steps,...navigation].find(item=>item.to===location.pathname)?.name||'Workspace';
+  const stepIndex=steps.findIndex(item=>item.to===location.pathname);
+  useEffect(()=>{if(!loading)document.querySelector<HTMLElement>('#workspace-main h1')?.focus();},[location.pathname,loading]);
   return <div className="workspace">
     <a className="skip-link" href="#workspace-main">Skip to workspace</a>
     <header className="workspace-navigation" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setMenu(false);}}>
@@ -52,6 +51,7 @@ function WorkspaceShell(){
         {pending&&<div className="task-banner" role="status" aria-live="polite"><Loader2 size={18} className="spin"/><div><strong>{pending}</strong></div><time>{elapsed}s</time></div>}
         {error&&<div className="message error" role="alert"><AlertCircle size={20}/><p>{error}</p><button onClick={dismiss} aria-label="Dismiss error"><X size={18}/></button></div>}
         {notice&&!pending&&<div className="message success" role="status"><CheckCircle2 size={19}/><p>{notice}</p><button onClick={dismiss} aria-label="Dismiss notification"><X size={18}/></button></div>}
+        {stepIndex>=0&&!loading&&<nav className="forecast-steps" aria-label="Forecast steps">{steps.map((step,index)=><Link to={step.to} key={step.to} aria-current={stepIndex===index?'step':undefined} className={stepIndex===index?'current':index<stepIndex?'previous':''}><span>{index+1}</span><strong>{step.name}</strong>{(index===0&&state?.source||index===1&&state?.dataset?.ready||index===2&&state?.forecast)&&<small>Done</small>}</Link>)}</nav>}
         {loading?<div className="workspace-skeleton" aria-label="Loading workspace"><i/><div><i/><i/><i/></div><i/></div>:<Outlet/>}
       </main>
     </div>
