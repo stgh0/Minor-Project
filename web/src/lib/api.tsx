@@ -2,12 +2,14 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { ReactNode } from 'react';
 import type { WorkspaceState } from '../types';
 
+class ApiError extends Error{code?:string;constructor(message:string,code?:string){super(message);this.code=code;}}
+
 export async function api<T>(path:string, options:RequestInit={}):Promise<T> {
   const response=await fetch(`/api${path}`,{credentials:'same-origin',...options,headers:options.body instanceof FormData?options.headers:{'Content-Type':'application/json',...options.headers}});
   if(!response.ok){
-    let message=`Request failed (${response.status}).`;
-    try {const body=await response.json();message=typeof body.detail==='string'?body.detail:'Check the selected settings and try again.';} catch {message='The forecasting service could not be reached. Please try again.';}
-    throw new Error(message);
+    let message=`Request failed (${response.status}).`;let code:string|undefined;
+    try {const body=await response.json();message=typeof body.detail==='string'?body.detail:'Check the selected settings and try again.';code=typeof body.code==='string'?body.code:undefined;} catch {message='The forecasting service could not be reached. Please try again.';}
+    throw new ApiError(message,code);
   }
   return response.json() as Promise<T>;
 }
@@ -28,7 +30,13 @@ export function WorkspaceProvider({children}:{children:ReactNode}){
     if(busy.current)return false;busy.current=true;
     setPending(label);setError(null);setNotice(null);
     try{setState(await api<WorkspaceState>(path,{method:'POST',body:JSON.stringify(body)}));setNotice(success);return true;}
-    catch(e){setError((e as Error).message);return false;}finally{busy.current=false;setPending(null);}
+    catch(e){
+      setError((e as Error).message);
+      if(e instanceof ApiError&&e.code==='original_data_required'){
+        try{const fresh=await api<WorkspaceState>('/state');setState(fresh);if(fresh.source?.forecast_export)setError(null);}catch{/* Preserve the actionable error if refresh cannot connect. */}
+      }
+      return false;
+    }finally{busy.current=false;setPending(null);}
   };
   const upload=async(file:File,kind?:string)=>{
     if(busy.current)return false;busy.current=true;

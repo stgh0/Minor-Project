@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { DataTable } from './Charts';
 import { useWorkspace } from '../lib/api';
 import { currencies, dataSettings, record, suggestedCurrency } from '../lib/dataSettings';
-import { businessGoals, businessTitle, chooseTarget, goalColumns } from '../lib/businessGoals';
+import { businessGoals, businessTitle, chooseTarget, goalColumns, requiresOriginalData, validRecordedColumn } from '../lib/businessGoals';
 import type { BusinessGoal } from '../lib/businessGoals';
 import { date, number } from '../lib/format';
 import type { Dataset, Source } from '../types';
@@ -30,7 +30,7 @@ export function DataPage({uploadOnly=false}:{uploadOnly?:boolean}){
     <div className="workspace-page-heading"><h1 tabIndex={-1}>{uploadOnly?"Upload your file":"Choose what to predict"}</h1></div>
     {!source?<section className={`data-drop-zone ${dragging?'dragging':''}`} onDragOver={event=>{event.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={event=>{event.preventDefault();setDragging(false);const file=event.dataTransfer.files[0];if(file)void choose(file);}}><h2>Upload your sales file</h2><span>CSV or Excel · date and sales columns</span>{picker('Choose file')}<small>or drop it here</small></section>:<>
       <div className="data-file-bar"><div><strong>{source.filename}</strong><span>{number(source.rows)} rows · {source.columns.length} columns{source.metadata.kind==='synthetic'?' · Synthetic data':''}</span></div>{picker('Change file')}</div>
-      {source.forecast_export&&!uploadOnly?<section className="workspace-panel wrong-file"><h2>This is a forecast report</h2><p>Upload your original sales file, with dates and recorded sales or units sold. The prediction and model-component columns are generated results.</p>{picker('Upload original data')}</section>:uploadOnly?<div className="data-actions"><Link className="button button-primary" to="/workspace/data">Continue with this file</Link></div>:dataset&&!editing?<section className="workspace-panel data-ready" aria-labelledby="data-ready-title">
+      {requiresOriginalData(source)&&!uploadOnly?<section className="workspace-panel wrong-file" role="status"><h2>Choose your sales-history file</h2><p>This file contains forecast results. Choose the original CSV or Excel file with dates and recorded sales or units sold.</p>{picker('Upload sales history')}</section>:uploadOnly?<div className="data-actions"><Link className="button button-primary" to="/workspace/data">Continue with this file</Link></div>:dataset&&!editing?<section className="workspace-panel data-ready" aria-labelledby="data-ready-title">
         <p className="chosen-business-goal">{businessTitle(dataset.metadata)}</p><div className="data-ready-heading"><h2 id="data-ready-title" ref={resultHeading} tabIndex={-1}>{dataset.ready?'Your data is ready':'Choose how to handle missing dates'}</h2>{!dataset.ready&&<span>{number(dataset.statistics.missing_periods)} missing dates</span>}</div>
         {dataset.ready?<><dl className="data-result"><div><dt>Observed periods</dt><dd>{number(dataset.statistics.observations)}</dd></div><div><dt>Date range</dt><dd>{date(dataset.statistics.start,true)} – {date(dataset.statistics.end,true)}</dd></div><div><dt>Grouped by</dt><dd>{dataset.frequency.startsWith('W')?'Week':dataset.frequency==='MS'?'Month':'Day'}</dd></div></dl><div className="data-actions"><Link className="button button-primary" to="/workspace/forecast">Choose model & forecast</Link><button className="button button-outline" onClick={()=>setEditing(true)}>Edit settings</button></div></>:<div className="data-actions"><button className="button button-primary" onClick={()=>setEditing(true)}>Fix missing dates</button></div>}
         <details className="data-details"><summary>Changes made to your data</summary><DataTable rows={dataset.operations} columns={['operation','affected_rows','detail']} limit={100}/>{dataset.rejected.length>0&&<><h3>Removed rows</h3><DataTable rows={dataset.rejected}/></>}<a className="text-link" href="/api/download/processed">Download prepared data</a></details>
@@ -41,13 +41,15 @@ export function DataPage({uploadOnly=false}:{uploadOnly?:boolean}){
 }
 
 function DataSetup({source,dataset,onPrepared,onCancel}:{source:Source;dataset:Dataset|null;onPrepared:()=>void;onCancel?:()=>void}){
-  const {pending,run,dismiss}=useWorkspace();const [form,setForm]=useState(()=>{const settings=dataSettings(source,dataset);if(!dataset){settings.sales=chooseTarget(source,settings.business_goal,settings.sales);if(settings.business_goal==='inventory')settings.currency='';}return settings;});
+  const {pending,run,dismiss}=useWorkspace();const [form,setForm]=useState(()=>{const settings=dataSettings(source,dataset);if(!dataset||!validRecordedColumn(source,settings.sales))settings.sales=chooseTarget(source,settings.business_goal,settings.sales);if(!validRecordedColumn(source,settings.quantity))settings.quantity='';if(!validRecordedColumn(source,settings.unit_price))settings.unit_price='';if(settings.business_goal==='inventory')settings.currency='';return settings;});
   const [filters,setFilters]=useState<Record<string,string>>(()=>Object.fromEntries(Object.entries(record(dataset?.metadata.filters)).map(([key,value])=>[key,Array.isArray(value)?String(value[0]??''):''])));
   const [advanced,setAdvanced]=useState(false);const [error,setError]=useState('');
   const set=(key:keyof typeof form,value:string|boolean|string[])=>setForm(before=>({...before,[key]:value}));
   const optional=[{value:'',label:'Choose a column'},...source.columns];
   const candidates=goalColumns(source,form.business_goal);
   const selectedColumn=candidates.find(column=>column.name===form.sales);
+  const recordedOptions=[{value:'',label:'Choose a column'},...goalColumns(source,'other').map(column=>({value:column.name,label:column.label}))];
+  const validTarget=form.derived?validRecordedColumn(source,form.quantity)&&validRecordedColumn(source,form.unit_price):Boolean(selectedColumn);
   const needsUnitConfirmation=form.business_goal==='inventory'&&selectedColumn?.kind!=='units';
   const changeGoal=(goal:BusinessGoal)=>setForm(before=>({...before,business_goal:goal,sales:chooseTarget(source,goal,before.sales),derived:goal==='sales'||goal==='growth'?before.derived:false,currency:goal==='inventory'?'':before.business_goal==='inventory'?suggestedCurrency(source):before.currency,target_is_units:false,method:goal==='inventory'?'sum':before.method}));
   const missing=Boolean(dataset&&!dataset.ready);
@@ -57,6 +59,7 @@ function DataSetup({source,dataset,onPrepared,onCancel}:{source:Source;dataset:D
   const missingChoices=[{value:'keep',label:'Leave empty for now'},{value:'ffill',label:'Use the last known sales amount'},{value:'zero',label:'Count missing dates as zero sales'},{value:'reject',label:'Stop if any dates are missing'}];
   const submit=async(event:FormEvent)=>{
     event.preventDefault();setError('');
+    if(!validTarget){setError('Choose recorded sales or units sold from your original file.');return;}
     if(Boolean(form.start)!==Boolean(form.end)){setError('Choose both start and end dates, or leave both empty.');setAdvanced(true);return;}
     const body={business_goal:form.business_goal,target_is_units:form.target_is_units,date:form.date,sales:form.derived?null:form.sales,quantity:form.derived?form.quantity:null,unit_price:form.derived?form.unit_price:null,
       currency:form.currency,frequency:form.group==='week'?form.week_end:form.group==='month'?'MS':'D',method:form.method,
@@ -82,7 +85,7 @@ function DataSetup({source,dataset,onPrepared,onCancel}:{source:Source;dataset:D
       {!candidates.length&&<p className="data-form-error" role="alert">No recorded number column was found. Upload a file containing dates and actual sales or units sold.</p>}
       <div className="column-examples"><span>Date example: <strong>{String(source.preview.find(row=>row[form.date]!=null)?.[form.date]??'Choose a date column')}</strong></span><span>Target example: <strong>{form.derived?'Quantity × price':String(source.preview.find(row=>row[form.sales]!=null)?.[form.sales]??'Choose a value column')}</strong></span></div>
       {Object.keys(source.filter_options||{}).length>0&&<div className="scope-choices"><h3>Predict for</h3><div className="form-grid">{Object.entries(source.filter_options||{}).map(([column,values])=><Choice key={column} label={column} value={filters[column]||''} options={[{value:'',label:`All ${column.toLowerCase()}`},...values.map(value=>({value:String(value),label:String(value)}))]} onChange={value=>setFilters(before=>({...before,[column]:value}))}/>)}</div></div>}
-      {form.derived&&<div className="form-grid"><Choice label="Quantity column" value={form.quantity} options={optional} onChange={value=>set('quantity',value)}/><Choice label="Price column" value={form.unit_price} options={optional} onChange={value=>set('unit_price',value)}/></div>}
+      {form.derived&&<div className="form-grid"><Choice label="Quantity column" value={form.quantity} options={recordedOptions} onChange={value=>set('quantity',value)}/><Choice label="Price column" value={form.unit_price} options={recordedOptions} onChange={value=>set('unit_price',value)}/></div>}
       {missing&&<div className="data-missing-dates"><strong>{number(dataset!.statistics.missing_periods)} dates have no sales amount.</strong><Choice label="For missing dates" value={form.missing_periods} options={missingChoices} onChange={value=>set('missing_periods',value)}/>{form.missing_periods==='ffill'&&<small>Copies the most recent sales amount into each gap.</small>}{form.missing_periods==='zero'&&<small>Only choose zero if there were no sales on those dates.</small>}</div>}
       {issues>0&&<div className="data-file-issues"><span>{number(issues)} missing or invalid values found.</span><button type="button" onClick={()=>setAdvanced(true)}>Review options</button></div>}
       <details className="data-details" open={advanced} onToggle={event=>setAdvanced(event.currentTarget.open)}>
@@ -104,7 +107,7 @@ function DataSetup({source,dataset,onPrepared,onCancel}:{source:Source;dataset:D
         {driverColumns.length>0&&<div className="data-drivers"><h3>Extra forecast inputs</h3><span>Only select columns whose future values you can supply.</span><div>{driverColumns.map(column=><label className="checkbox" key={column}><input type="checkbox" checked={form.drivers.includes(column)} onChange={event=>set('drivers',event.target.checked?[...form.drivers,column]:form.drivers.filter(value=>value!==column))}/><span>{column}</span></label>)}</div></div>}
       </details>
       {error&&<p className="data-form-error" role="alert">{error}</p>}
-      <div className="data-actions"><button className="button button-primary" type="submit" disabled={(needsUnitConfirmation&&!form.target_is_units)||!form.date||(!form.derived&&!form.sales)||(form.derived&&(!form.quantity||!form.unit_price))}>Check data</button>{onCancel&&<button type="button" className="button button-outline" onClick={onCancel}>Cancel</button>}</div>
+      <div className="data-actions"><button className="button button-primary" type="submit" disabled={!validTarget||(needsUnitConfirmation&&!form.target_is_units)||!form.date||(!form.derived&&!form.sales)||(form.derived&&(!form.quantity||!form.unit_price))}>Check data</button>{onCancel&&<button type="button" className="button button-outline" onClick={onCancel}>Cancel</button>}</div>
     </fieldset>
   </form>;
 }

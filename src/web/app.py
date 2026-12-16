@@ -341,8 +341,9 @@ def create_app(database_path: Path | None = None) -> FastAPI:
             workspace = request.state.workspace
             if workspace.loaded is None:
                 raise HTTPException(409, "Upload your historical sales first.")
-            if body.sales and technical_column(body.sales):
-                raise HTTPException(422, "This column contains generated forecast output. Upload original sales or units-sold history and choose its recorded value column.")
+            if any(value and technical_column(value) for value in (body.sales, body.quantity, body.unit_price)):
+                return JSONResponse({"detail": "This is a forecast-result column. Use Change file to upload your original sales history, then choose Sales or Units sold.",
+                    "code": "original_data_required"}, status_code=422)
             if body.business_goal == "inventory":
                 target = next((column for column in business_columns(workspace.loaded.frame, body.date)["target_columns"] if column["name"] == body.sales), None)
                 if not target or (target["kind"] != "units" and not body.target_is_units):

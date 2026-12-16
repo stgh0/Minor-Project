@@ -23,3 +23,10 @@ export function businessTitle(metadata:Metadata):string{
   const goal=savedGoal(metadata);
   return goal==='inventory'?'Stock demand':goal==='growth'?'Sales growth outlook':goal==='other'?'Business metric forecast':'Sales forecast';
 }
+
+export function requiresOriginalData(source:Source):boolean{
+  return Boolean(source.forecast_export||(Array.isArray(source.target_columns)&&!goalColumns(source,'other').length&&source.columns.some(technicalColumn)));
+}
+export function validRecordedColumn(source:Source,name:string):boolean{
+  return goalColumns(source,'other').some(column=>column.name===name);
+}

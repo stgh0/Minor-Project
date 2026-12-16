@@ -33,6 +33,5 @@ def business_columns(frame, date_column=None):
         label = re.sub(r"([a-z])([A-Z])", r"\1 \2", str(name)).replace("_", " ").strip()
         label = label[:1].upper() + label[1:]
         columns.append({"name": str(name), "label": label, "kind": kind})
-    names = {str(name).strip().lower() for name in frame.columns}
-    exported = {"prediction", "lower", "upper"}.issubset(names) and not columns
+    exported = any(technical_column(name) for name in frame.columns) and not columns
     return {"target_columns": columns, "forecast_export": exported}

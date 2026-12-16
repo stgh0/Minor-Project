@@ -55,4 +55,15 @@ def test_business_goals_http_mapping_units_and_export_recovery(tmp_path):
         uploaded=client.post("/api/upload",files={"file":("forecast.csv",exported.to_csv(index=False).encode())}).json()
         assert uploaded["source"]["forecast_export"]
         error=client.post("/api/prepare",json={"date":"date","sales":"component_trend"})
-        assert error.status_code==422 and "original sales" in error.json()["detail"]
+        assert error.status_code==422 and error.json()["code"]=="original_data_required"
+        assert "Change file" in error.json()["detail"]
+        derived=client.post("/api/prepare",json={"date":"date","quantity":"component_trend","unit_price":"upper"})
+        assert derived.status_code==422 and derived.json()["code"]=="original_data_required"
+
+
+def test_partial_forecast_exports_are_identified_before_preparation():
+    for values in ({"prediction":[10,11]}, {"component_trend":[10,11]}):
+        frame=pd.DataFrame({"date":["2026-01-01","2026-01-02"],**values})
+        assert business_columns(frame,"date")["forecast_export"]
+        frame["Sales"]=[9,10]
+        assert not business_columns(frame,"date")["forecast_export"]
