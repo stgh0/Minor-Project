@@ -4,13 +4,73 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://salesvision-api-3nzs.onrender.com/api/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://salesvision-api-3nzs.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-    ] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/version.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/workspace/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/workspace/models",
+      "destination": "/workspace/forecast",
+      "permanent": false
+    },
+    {
+      "source": "/workspace/analysis",
+      "destination": "/workspace/results?view=details",
+      "permanent": false
+    },
+    {
+      "source": "/workspace/insights",
+      "destination": "/workspace/results?view=insights",
+      "permanent": false
+    },
+    {
+      "source": "/workspace/reports",
+      "destination": "/workspace/results?view=downloads",
+      "permanent": false
+    },
+    {
+      "source": "/workspace/forecast/advanced",
+      "destination": "/workspace/forecast?settings=final",
+      "permanent": false
+    }
   ]
 }

@@ -48,3 +48,11 @@ Growth compares the mean of the first N future periods with the mean of the late
 Charts show a floating date/value/range tooltip at the pointer, selected point markers, and full values with up to two decimal places. The date slider remains available for keyboard inspection. Tooltip labels preserve missing observations and do not replace them with zero.
 
 Forecast-input recovery also covers partial exports that contain only predictions or model components. Invalid saved target mappings are replaced with recorded columns; derived quantity/price inputs use the same allowed columns. If preparation rejects a generated input, the client refreshes workspace state and shows the upload recovery panel instead of leaving an obsolete selection in place.
+
+## One workspace interface
+
+The four-step workspace is the canonical interface. Model tuning and forecasts using tested configurations live under the collapsed Advanced settings section of Forecast. Detailed statistics include optional deeper analysis; AI insights, inventory advice, and all downloads share the Results views. Reports is a shortcut to Results / Downloads, and History retains the same shell and progress steps.
+
+Both host redirects and client routing send legacy `/workspace/models`, `/workspace/analysis`, `/workspace/insights`, `/workspace/reports`, and `/workspace/forecast/advanced` addresses redirect to the corresponding guided step or view. Public navigation uses the same destinations. There is no separate overview or report landing page.
+
+A build emits `version.json` matching its embedded release identifier. Open workspace tabs check it on focus/visibility and periodically, then offer Refresh website when a newer build is available. Running model work disables that button. Existing tabs loaded before this mechanism need one manual refresh. Vercel revalidates workspace documents and never caches the release manifest.

@@ -11,3 +11,5 @@ FINISH: "unreviewed and undocumented is unfinished; this build ends with the fin
 Proof: real chronological holdout, no invented accuracy percentage; longer horizons explicitly distinguished from tested horizons. No new imagery.
 
 User feedback refinement: replace technical target menus with business goals, detect forecast-only exports, show matched-window sales growth, and show pointer-following chart values. Preserve the incumbent colors, Inter, bordered panels, and keyboard slider. No new visual world or imagery.
+
+Confirmed interface: the user selected the second screenshot, with New forecast / Results / Reports / History and four progress steps. Consolidate old routes into that shell; embed advanced tools under disclosure and preserve every requested business, chart, report, and insight capability. Older loaded tabs need a refresh and future releases expose an update action.
