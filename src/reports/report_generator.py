@@ -25,7 +25,7 @@ from reportlab.platypus import (
 from src.ai.insight_generator import InsightResult, build_analytics_context, context_fingerprint
 from src.data.schema import ProcessedDataset
 from src.evaluation.model_comparison import EvaluationResult
-from src.evaluation.forecast_guidance import detailed_statistics, forecast_reliability
+from src.evaluation.forecast_guidance import business_outlook, detailed_statistics, forecast_reliability
 from src.features.time_features import SeasonalResult, monthly_comparison, statistical_summary
 from src.forecasting.types import ForecastRun
 from src.reports.inventory import inventory_recommendation
@@ -124,6 +124,7 @@ def build_report_context(
         quality=asdict(dataset.quality), operations=list(dataset.operations),
         rejected_rows=len(dataset.rejected_records), statistics=statistical_summary(dataset.observed_series),
     )
+    context.metadata["business_outlook"] = business_outlook(dataset, forecast)
     context.detailed_statistics = detailed_statistics(dataset)
     context.forecast_evidence = forecast_reliability(dataset, evaluation, forecast)
     if seasonal is not None:
@@ -230,6 +231,7 @@ def generate_excel_report(context: ReportContext) -> bytes:
             "Cleaning Audit": pd.DataFrame(context.operations),
             "Statistics": key_value_frame(report_statistics(context)),
             "ForecastEvidence": key_value_frame(context.forecast_evidence or {}),
+            "BusinessOutlook": key_value_frame(context.metadata.get("business_outlook") or {}),
             "DetailedStatistics": key_value_frame({k: v for k, v in context.detailed_statistics.items() if k not in {"monthly", "weekday"}}),
             "MonthlyDetail": pd.DataFrame(context.detailed_statistics.get("monthly", [])),
             "WeekdayDetail": pd.DataFrame(context.detailed_statistics.get("weekday", [])),
@@ -406,6 +408,11 @@ def generate_pdf_report(context: ReportContext) -> bytes:
             paragraph(context.insights_text)
         else:
             paragraph("No current Gemini explanation is available. Core historical analytics, evaluation and forecasting remain fully independent of Gemini.")
+        outlook = context.metadata.get("business_outlook")
+        if outlook:
+            heading("Sales growth outlook")
+            paragraph(outlook["meaning"])
+            table(key_value_frame(outlook))
         if context.forecast_evidence:
             heading("Forecast reliability")
             paragraph(context.forecast_evidence["meaning"])

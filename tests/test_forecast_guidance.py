@@ -51,6 +51,7 @@ def test_guided_forecast_and_report_snapshots(tmp_path, monkeypatch):
         assert result["reliability"]["beyond_tested_horizon"]
         snapshot = DatabaseManager(database_path).get_report(result["forecast"]["run_id"])
         assert snapshot.forecast_evidence == result["reliability"]
+        assert snapshot.metadata["business_outlook"] == result["outlook"]
         assert ReportContext.from_payload(snapshot.to_payload()).detailed_statistics == snapshot.detailed_statistics
         assert client.get("/api/download/excel").content.startswith(b"PK")
         pdf = client.get("/api/download/pdf")

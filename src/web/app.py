@@ -24,12 +24,13 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from config.settings import get_settings
 from src.ai.gemini_client import GeminiClient
 from src.ai.insight_generator import TOPICS, build_analytics_context, generate_insights
+from src.data.business import business_columns, technical_column
 from src.data.loader import LoadedDataset, load_dataset
 from src.data.pipeline import process_dataset
 from src.data.schema import AggregationOptions, CleaningOptions, ColumnMapping
 from src.data.validator import convert_dates, detect_columns, validate_dataset
 from src.database.db_manager import DatabaseManager
-from src.evaluation.forecast_guidance import detailed_statistics, forecast_guidance, forecast_reliability
+from src.evaluation.forecast_guidance import business_outlook, detailed_statistics, forecast_guidance, forecast_reliability
 from src.evaluation.metrics import calculate_metrics
 from src.evaluation.model_comparison import evaluate_models
 from src.features.time_features import (
@@ -110,6 +111,8 @@ class PrepareBody(BaseModel):
     filters: dict[str, list] = Field(default_factory=dict)
     date_range: tuple[str, str] | None = None
     currency: str | None = None
+    business_goal: Literal["sales", "inventory", "growth", "other"] = "sales"
+    target_is_units: bool = False
 
 
 class EvaluateBody(BaseModel):
@@ -197,6 +200,7 @@ def workspace_payload(workspace: Workspace) -> dict:
             except SalesVisionError:
                 pass
         payload["source"] = {
+            **business_columns(loaded.frame, mapping.get("date")),
             "filename": loaded.filename, "rows": len(loaded.frame), "columns": list(loaded.frame.columns),
             "size_bytes": loaded.size_bytes, "sha256": loaded.sha256, "mapping": mapping,
             "filter_options": {column: json_safe(loaded.frame[column].dropna().unique().tolist()) for column in loaded.frame.columns
@@ -234,6 +238,7 @@ def workspace_payload(workspace: Workspace) -> dict:
             "backtest": {"comparison": records(evaluation.backtest.comparison), "folds": records(evaluation.backtest.folds)} if evaluation.backtest else None,
         }
     payload["forecast"] = forecast_payload(workspace.forecast)
+    payload["outlook"] = business_outlook(dataset, workspace.forecast) if dataset is not None else None
     payload["reliability"] = forecast_reliability(dataset, evaluation, workspace.forecast) if dataset is not None else None
     payload["inventory"] = (workspace.inventory or inventory_recommendation(dataset, workspace.forecast)) if workspace.forecast is not None else None
     if workspace.seasonal is not None:
@@ -336,11 +341,23 @@ def create_app(database_path: Path | None = None) -> FastAPI:
             workspace = request.state.workspace
             if workspace.loaded is None:
                 raise HTTPException(409, "Upload your historical sales first.")
+            if body.sales and technical_column(body.sales):
+                raise HTTPException(422, "This column contains generated forecast output. Upload original sales or units-sold history and choose its recorded value column.")
+            if body.business_goal == "inventory":
+                target = next((column for column in business_columns(workspace.loaded.frame, body.date)["target_columns"] if column["name"] == body.sales), None)
+                if not target or (target["kind"] != "units" and not body.target_is_units):
+                    raise HTTPException(422, "Inventory planning needs units sold. Choose the item-count column and confirm it contains units, not money.")
+                if body.method != "sum":
+                    raise HTTPException(422, "Choose total units per period for inventory planning.")
             metadata = dict(workspace.metadata)
+            metadata["business_goal"] = body.business_goal
+            metadata["target_is_units"] = body.business_goal == "inventory" and bool(body.target_is_units or (target and target["kind"] == "units"))
             if body.currency is not None:
                 if body.currency not in {"", "GBP", "USD", "EUR", "INR"}:
                     raise HTTPException(422, "Choose a supported currency or unspecified units.")
                 metadata["currency"] = body.currency
+            if body.business_goal == "inventory":
+                metadata["currency"] = ""
             dataset = process_dataset(
                 workspace.loaded.frame,
                 ColumnMapping(body.date, body.sales, body.quantity, body.unit_price, body.holiday),

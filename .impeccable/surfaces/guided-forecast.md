@@ -9,3 +9,5 @@ FIRST VIEWPORT: Four numbered text steps above a single task form. Results lead 
 FORM: seed: none (pinned). User: "i want the steps easy" and "make graphs larger and readable". Extend the incumbent system, code-led.
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance".
 Proof: real chronological holdout, no invented accuracy percentage; longer horizons explicitly distinguished from tested horizons. No new imagery.
+
+User feedback refinement: replace technical target menus with business goals, detect forecast-only exports, show matched-window sales growth, and show pointer-following chart values. Preserve the incumbent colors, Inter, bordered panels, and keyboard slider. No new visual world or imagery.

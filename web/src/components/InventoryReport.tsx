@@ -9,7 +9,7 @@ export function InventoryReport(){
   const plan=state!.inventory!;const forecast=state!.forecast!;const dataset=state!.dataset!;
   const period=forecast.frequency.startsWith('W')?'weeks':forecast.frequency==='MS'?'months':'days';
   const initial=plan.inputs;const lead=Math.min(7,forecast.horizon-1);
-  const [basis,setBasis]=useState<'revenue'|'units'>(initial?.basis||'revenue');
+  const [basis,setBasis]=useState<'revenue'|'units'>(initial?.basis||(dataset.metadata.business_goal==='inventory'?'units':'revenue'));
   const [onHand,setOnHand]=useState(initial?String(initial.on_hand):'');
   const [incoming,setIncoming]=useState(String(initial?.incoming??0));
   const [safety,setSafety]=useState(String(initial?.safety_stock??0));
@@ -17,7 +17,7 @@ export function InventoryReport(){
   const [review,setReview]=useState(String(initial?.review_periods??Math.min(7,forecast.horizon-lead)));
   const [price,setPrice]=useState(initial?.unit_price?String(initial.unit_price):'');
   const [confirmed,setConfirmed]=useState(initial?.scope_confirmed??false);
-  const [formOpen,setFormOpen]=useState(false);
+  const [formOpen,setFormOpen]=useState(!initial&&dataset.metadata.business_goal==='inventory');
   const submit=async(event:FormEvent)=>{event.preventDefault();const ok=await run('/inventory-plan',{
     basis,on_hand:Number(onHand),incoming:Number(incoming),safety_stock:Number(safety),lead_periods:Number(leadTime),review_periods:Number(review),unit_price:basis==='revenue'?Number(price):null,scope_confirmed:confirmed,
   },'Calculating your inventory plan','Inventory plan updated in your report and any saved execution.');if(ok)setFormOpen(false);};

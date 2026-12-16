@@ -1,4 +1,5 @@
 import type { Dataset, Source } from '../types';
+import { savedGoal } from './businessGoals.ts';
 
 export const currencies=['INR','USD','GBP','EUR'];
 export function record(value:unknown):Record<string,unknown>{return value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};}
@@ -19,6 +20,7 @@ export function dataSettings(source:Source,dataset:Dataset|null){
   const frequency=dataset?.frequency||String(source.quality?.suggested_frequency||'D');
   const window=dataset?.metadata.date_range;
   return {
+    business_goal:savedGoal(dataset?.metadata),target_is_units:Boolean(dataset?.metadata.target_is_units),
     date:String(mapping.date??source.mapping.date??''), sales:String(mapping.sales??source.mapping.sales??''),
     quantity:String(mapping.quantity??source.mapping.quantity??''),unit_price:String(mapping.unit_price??source.mapping.unit_price??''),
     derived:dataset?Boolean(!mapping.sales&&mapping.quantity&&mapping.unit_price):Boolean(!source.mapping.sales&&source.mapping.quantity&&source.mapping.unit_price),

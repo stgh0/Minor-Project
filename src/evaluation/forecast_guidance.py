@@ -84,3 +84,21 @@ def forecast_reliability(dataset, evaluation, forecast):
         "naive_mae": baseline, "beyond_tested_horizon": forecast.horizon > evaluation.test_size,
         "warnings": list(dict.fromkeys(warnings)),
         "meaning": "Past test errors describe one historical window. Model ranges depend on assumptions and do not guarantee future accuracy."})
+
+
+def business_outlook(dataset, forecast):
+    """Compare matched windows; never turn a revenue forecast into a stock balance."""
+    if forecast is None:
+        return None
+    count = min(len(dataset.observed_series), len(forecast.predictions))
+    recent = dataset.observed_series.iloc[-count:]
+    future = forecast.predictions.iloc[:count]
+    complete = bool(count and recent.notna().all())
+    baseline = float(recent.mean()) if complete else None
+    expected = float(future["prediction"].mean()) if count else None
+    growth = (expected / baseline - 1) * 100 if baseline is not None and baseline > 0 else None
+    return json_safe({"growth_pct": growth, "recent_average": baseline, "forecast_average": expected,
+        "comparison_periods": count, "history_start": recent.index[0], "history_end": recent.index[-1],
+        "forecast_start": future.iloc[0]["date"], "forecast_end": future.iloc[-1]["date"],
+        "complete_history": complete, "covers_full_forecast": count == len(forecast.predictions),
+        "meaning": "Expected change in the average recorded value versus the recent matching window. This comparison depends on the forecast."})

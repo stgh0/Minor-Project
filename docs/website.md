@@ -38,3 +38,11 @@ The website no longer exposes bundled datasets, archived experiment outputs, or 
 ## Storage and hosting
 
 Temporary workspaces use HTTP-only browser cookies. Saved reports are scoped to the browser that created them. Render free-tier storage is ephemeral, so download reports you need to keep. The frontend runs on Vercel and proxies API requests to Render. Gemini credentials stay in Render environment variables and never in frontend code. See deployment.md for hosting details.
+
+## Business goals and chart inspection
+
+Data setup begins with Sales, Inventory & stock, Business growth, or Another metric. Matching uses numeric recorded columns; generated prediction/range/component columns and stock-balance snapshots are excluded from demand targets. A forecast-only export prompts upload of the original observations. Inventory forecasts require total units sold per period; an ambiguously named column needs confirmation that it counts sold units, and currency is cleared. Current stock and incoming units are supplied in the Inventory result view for quantity planning.
+
+Growth compares the mean of the first N future periods with the mean of the latest N historical periods, where N is the smaller of the horizon and available calendar history. Missing observed values or a nonpositive historical average prevent a growth percentage. A shorter comparison is labelled explicitly. Sales growth does not establish profit growth. The comparison is saved in report snapshots and included in PDF and Excel.
+
+Charts show a floating date/value/range tooltip at the pointer, selected point markers, and full values with up to two decimal places. The date slider remains available for keyboard inspection. Tooltip labels preserve missing observations and do not replace them with zero.
